@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أساسيات التمريض - اختبار تفاعلي</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app { max-width: 760px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button, select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #0f172a; font-weight: 700; border: none; }
+    .option {
+      display: block;
+      width: 100%;
+      text-align: right;
+      margin-top: 8px;
+      background: #0f172a;
+    }
+    .option.correct { border-color: var(--ok); background: #14532d; }
+    .option.wrong { border-color: var(--bad); background: #7f1d1d; }
+    .meta { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1 style="margin:0 0 6px;">Nursing Quiz — أسئلة أساسيات التمريض</h1>
+      <div class="meta" id="stats">النتيجة: 0 / 0 (0%)</div>
+      <div class="controls">
+        <select id="moduleFilter" onchange="render()">
+          <option value="ALL">كل الوحدات</option>
+          <option value="Body">Body Mechanics</option>
+          <option value="Vital">Vital Signs</option>
+          <option value="Medication">Medication</option>
+          <option value="Heat">Heat & Cold</option>
+          <option value="Asepsis">Asepsis</option>
+          <option value="Personal">Personal Hygiene</option>
+          <option value="Pain">Pain</option>
+        </select>
+        <button onclick="shuffleQuestions()">خلط عشوائي</button>
+        <button onclick="resetQuiz()">إعادة</button>
+      </div>
+    </div>
+
+    <div class="card" id="quizBox"></div>
+    <div class="controls">
+      <button onclick="prevQ()">السابق</button>
+      <button class="primary" onclick="nextQ()">التالي</button>
+    </div>
+  </div>
+
+  <script>
+    // ضعي باقي مصفوفة QUESTIONS (553 سؤالاً) هنا بنفس الشكل
+    let QUESTIONS = [
+      {
+        module: "Body",
+        q: 'Q001. Which of the following best defines "Body Mechanics"?',
+        options: [
+          "The alignment of body parts during rest only.",
+          "The effort coordinated and safe use of the body to produce motion and maintain balance during activity.",
+          "The use of back muscles to lift heavy loads quickly.",
+          "Applying gravity rules without muscle effort."
+        ],
+        answer: 1
+      }
+    ];
+
+    let list = [...QUESTIONS];
+    let idx = 0, score = 0, answered = 0, picked = {};
+
+    function shuffleQuestions() {
+      list.sort(() => Math.random() - 0.5);
+      idx = 0;
+      render();
+    }
+
+    function resetQuiz() {
+      score = 0; answered = 0; picked = {}; idx = 0;
+      list = [...QUESTIONS];
+      render();
+    }
+
+    function render() {
+      const mod = document.getElementById("moduleFilter").value;
+      const view = mod === "ALL" ? list : list.filter(x => x.module === mod);
+      if (!view.length) {
+        document.getElementById("quizBox").innerHTML = "لا توجد أسئلة في هذه الوحدة.";
+        return;
+      }
+      if (idx >= view.length) idx = view.length - 1;
+      const item = view[idx];
+      const acc = answered ? Math.round((score / answered) * 100) : 0;
+      document.getElementById("stats").textContent = `النتيجة: ${score} / ${answered} (${acc}%)`;
+
+      let html = `<div class="meta">${item.module} • سؤال ${idx + 1} من ${view.length}</div>`;
+      html += `<h2 style="margin:0 0 12px;font-size:19px;">${item.q}</h2>`;
+
+      item.options.forEach((opt, i) => {
+        let cls = "option";
+        if (picked[item.q] !== undefined) {
+          if (i === item.answer) cls += " correct";
+          else if (i === picked[item.q]) cls += " wrong";
+        }
+        html += `<button class="${cls}" onclick="choose('${item.q.replace(/'/g, "\\'")}', ${i}, ${item.answer})">${opt}</button>`;
+      });
+      document.getElementById("quizBox").innerHTML = html;
+    }
+
+    function choose(qKey, i, ans) {
+      if (picked[qKey] !== undefined) return;
+      picked[qKey] = i;
+      answered++;
+      if (i === ans) score++;
+      render();
+    }
+
+    function nextQ() { idx++; render(); }
+    function prevQ() { if (idx > 0) { idx--; render(); } }
+    render();
+  </script>
+</body>
+</html>
