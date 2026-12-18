@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fundamentals of Nursing — Interactive Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #080d18;
+      --surface-card: #111927;
+      --surface-elevated: #172235;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent-emerald: #10b981;
+      --accent-crimson: #e11d48;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-navy);
+      color: #f1f5f9;
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .arabic-text {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    .option-card {
+      background-color: rgba(23, 34, 53, 0.65);
+      border: 1.5px solid rgba(148, 163, 184, 0.18);
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      border-color: rgba(56, 189, 248, 0.45);
+      background-color: rgba(30, 45, 70, 0.85);
+    }
+
+    .option-card:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-correct {
+      background-color: rgba(16, 185, 129, 0.15) !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 10px 25px -10px rgba(16, 185, 129, 0.45);
+    }
+
+    .option-wrong {
+      background-color: rgba(225, 29, 72, 0.16) !important;
+      border-color: #e11d48 !important;
+      box-shadow: 0 0 0 1px rgba(225, 29, 72, 0.35), 0 10px 25px -10px rgba(225, 29, 72, 0.45);
+    }
+
+    .option-dimmed {
+      opacity: 0.52;
+    }
+
+    .option-selected-pair {
+      background-color: rgba(14, 165, 233, 0.18) !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-feedback {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#080d18] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div id="app" class="min-h-screen flex flex-col items-center px-3 sm:px-5 py-4 sm:py-6">
+    <div class="w-full max-w-xl flex flex-col gap-3.5">
+
+      <!-- Top Header & Stats Bar -->
+      <header class="rounded-2xl bg-[#111927] border border-slate-800/90 p-3.5 sm:p-4 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]"></span>
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                Fundamentals of Nursing Quiz
+              </h1>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-400 arabic-text mt-0.5">
+              بنك الأسئلة التفاعلي — 7 وحدات أساسية
+            </p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btnShuffle"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-[#172235] text-slate-300 hover:text-white hover:border-slate-500 transition flex items-center gap-1.5"
+              title="Shuffle questions"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+              </svg>
+              <span id="shuffleLabel">Shuffle</span>
+            </button>
+
+            <button
+              id="btnReviewWrong"
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-700/80 bg-[#172235] text-slate-300 hover:text-white hover:border-rose-500/60 transition flex items-center gap-1.5"
+            >
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span id="wrongFilterLabel" class="arabic-text">الأخطاء (0)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Module Switcher Dropdown & Type Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-7">
+            <label for="moduleSelect" class="sr-only">Select Module</label>
+            <select
+              id="moduleSelect"
+              class="w-full rounded-xl bg-[#0b1220] border border-slate-700/80 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-100 focus:outline-none focus:border-emerald-400"
+            ></select>
+          </div>
+
+          <div class="sm:col-span-5 flex rounded-xl bg-[#0b1220] p-1 border border-slate-800">
+            <button data-type="ALL" class="type-pill flex-1 rounded-lg py-1.5 text-[11px] font-bold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">All</button>
+            <button data-type="MCQ" class="type-pill flex-1 rounded-lg py-1.5 text-[11px] font-bold transition text-slate-400 hover:text-slate-200">MCQ</button>
+            <button data-type="TF" class="type-pill flex-1 rounded-lg py-1.5 text-[11px] font-bold transition text-slate-400 hover:text-slate-200">T/F</button>
+            <button data-type="MATCH" class="type-pill flex-1 rounded-lg py-1.5 text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Match</button>
+          </div>
+        </div>
+
+        <!-- Quick Module Tabs (Horizontal scroll on mobile) -->
+        <div id="moduleTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar mt-3 pt-2.5 border-t border-slate-800/80"></div>
+
+        <!-- Score & Accuracy Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-800/80 text-xs">
+          <div class="flex items-center gap-3">
+            <span class="text-slate-400">Score: <strong id="statScore" class="text-emerald-400 font-bold">0</strong>/<span id="statAnswered" class="text-slate-200 font-semibold">0</span></span>
+            <span class="text-slate-400">Accuracy: <strong id="statAccuracy" class="text-sky-400 font-bold">0%</strong></span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400 arabic-text text-[11px]">انتقال:</span>
+            <input
+              id="jumpInput"
+              type="number"
+              min="1"
+              placeholder="#"
+              class="w-16 rounded-lg bg-[#0b1220] border border-slate-700/80 px-2 py-1 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-400"
+            />
+            <button
+              id="btnJump"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition"
+            >
+              Go
+            </button>
+            <button
+              id="btnReset"
+              type="button"
+              class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-400 hover:bg-rose-500/10 transition arabic-text"
+            >
+              إعادة
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Quiz Card (Matches Screenshot Aesthetic) -->
+      <main id="quizCard" class="rounded-3xl bg-[#111927] border border-slate-800/95 p-4 sm:p-6 shadow-2xl flex flex-col gap-4">
+        <!-- Top Row: Module Title + Counter Pill -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="qModuleBadge" class="text-xs sm:text-sm font-bold text-slate-200 leading-snug">
+                Body Mechanics
+              </span>
+              <span id="qTypeBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-slate-800 text-sky-300 border border-slate-700/70">
+                MCQ
+              </span>
+            </div>
+            <p id="qSubMeta" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+
+          <div class="shrink-0 rounded-2xl bg-[#0b2a2a] border border-emerald-500/45 px-3.5 py-2 text-center shadow-[0_0_20px_-8px_rgba(16,185,129,0.5)]">
+            <div id="counterPill" class="text-xs sm:text-sm font-extrabold text-emerald-300 arabic-text leading-tight">
+              سؤال 1 من 1
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <!-- Question Prompt -->
+        <h2 id="questionText" class="text-base sm:text-lg font-bold text-white leading-relaxed tracking-tight">
+          Loading question...
+        </h2>
+
+        <!-- Interactive Options / T-F / Matching Container -->
+        <div id="optionsContainer" class="flex flex-col gap-3"></div>
+
+        <!-- Feedback Banner (Matches Screenshot Crimson/Emerald Comparison Card) -->
+        <div id="feedbackBanner" class="hidden animate-feedback rounded-2xl p-4 border"></div>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="flex items-center justify-between gap-3 pt-0.5 pb-4">
+        <button
+          id="btnPrev"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-2xl bg-[#111927] border border-slate-800 hover:border-slate-600 disabled:opacity-40 disabled:pointer-events-none text-sm font-bold text-slate-200 transition flex items-center justify-center gap-2"
+        >
+          <span>←</span>
+          <span class="arabic-text">السابق</span>
+        </button>
+
+        <button
+          id="btnNext"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:pointer-events-none text-sm font-extrabold text-slate-950 transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+        >
+          <span class="arabic-text">التالي</span>
+          <span>→</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Fundamentals of Nursing Question Bank Data
+     * Pre-populated from the 7 uploaded PDFs (Body Mechanics, Vital Signs,
+     * Medication Administration, Heat & Cold Therapy, Asepsis & Infection Control,
+     * Personal Hygiene & Skin Care, Pain Management).
+     */
+    const MODULES = [
+      { id: 'body', name: 'Body Mechanics', ar: 'الميكانيكا الحيوية' },
+      { id: 'vitals', name: 'Vital Signs', ar: 'العلامات الحيوية' },
+      { id: 'meds', name: 'Medication Administration', ar: 'إعطاء الأدوية' },
+      { id: 'heatcold', name: 'Heat and Cold Therapy', ar: 'العلاج بالحرارة والبرودة' },
+      { id: 'asepsis', name: 'Asepsis & Infection Control', ar: 'التعقيم ومكافحة العدوى' },
+      { id: 'hygiene', name: 'Personal Hygiene & Skin Care', ar: 'النظافة الشخصية والعناية بالجلد' },
+      { id: 'pain', name: 'Pain Management', ar: 'إدارة الألم' }
+    ];
+
+    const RAW_BANK = {
+      body: {
+        mcq: [
+          ['Which of the following best defines "Body Mechanics"?', ['The alignment of body parts during rest only.', 'The effort coordinated and safe use of the body to produce motion and maintain balance during activity.', 'The use of back muscles to lift heavy loads quickly.', 'Applying gravity rules without muscle effort.'], 1],
+          ['"Alignment of body parts that permit good muscle skeletal balance and functioning" is the definition of:', ['Base of Support', 'Line of Gravity', 'Posture', 'Center of Gravity'], 2],
+          ['The person\'s center of gravity is located in the:', ['Thoracic area', 'Pelvic area', 'Lumbar area', 'Feet'], 1],
+          ['When thinking of the body divided horizontally and vertically, the weight distribution around the center of gravity is:', ['1/3 above, 2/3 below', 'Half above and half below, and half to each side', '2/3 above, 1/3 below', 'Entire weight in the pelvis'], 1],
+          ['To maintain stability and balance, the line of gravity must:', ['Pass outside the base of support', 'Pass vertically through the base of support', 'Be directed toward the back', 'Fall anterior to the toes'], 1],
+          ['Which of the following increases the stability of an object?', ['Higher center of gravity and narrower base', 'Broader base of support and lower center of gravity', 'Keeping the load far from the body', 'Lifting with jerky movements'], 1],
+          ['When lifting an object, you should:', ['Bend at the waist and keep knees straight', 'Bend at knees and hips, and keep the back straight', 'Twist the trunk while lifting', 'Hold the object away from the body'], 1],
+          ['Why is one foot placed slightly in front of the other during lifting?', ['To increase forward bending', 'To give side-to-side stability', 'To give back-to-front stability', 'To allow twisting easily'], 2],
+          ['Flexing the knees slightly during movement/lifting is important because it:', ['Increases load distance', 'Absorbs jolts', 'Keeps the center of gravity high', 'Shifts weight to the back'], 1],
+          ['When standing properly, the weight is slightly forward and supported on the:', ['Inner part of the feet', 'Heels only', 'Outside part of the feet', 'Toes only'], 2],
+          ['Which of the following is a common mistake causing back injury?', ['Keeping load close to body', 'Bending and twisting at the same time', 'Using leg muscles', 'Widening the base of support'], 1],
+          ['Regarding energy and force during physical tasks, which is TRUE?', ['Starting and stopping require less force than keeping an object moving.', 'Less energy or force is required to keep an object moving than it is to start and stop it.', 'It is easier to lift an object than to push, pull, or roll it.', 'Back muscles should be used as much as possible.'], 1],
+          ['Which muscles should be used as much as possible during lifting?', ['Back muscles', 'Arm and leg muscles', 'Neck muscles', 'Abdominal muscles only'], 1],
+          ['Pivoting should be done by:', ['Twisting the spine', 'Bending at the waist', 'Squat bending at the hips and knees', 'Jerking the upper body'], 2],
+          ['In a back attack risk, "Women at greater risk" is specifically related to:', ['Before puberty', 'After menopause', 'Only during pregnancy', 'Under age 20'], 1],
+          ['Approximately what percentage of people will experience back pain at some point in their lifetime?', ['20%', '50%', '80%', '100%'], 2],
+          ['The most common age group at risk for a back attack is:', ['Teenagers', 'Middle aged (35–55)', 'Elderly over 75', 'Infants'], 1]
+        ],
+        tf: [
+          ['Posture promotes good physiologic function and permits good muscle skeletal balance.', true],
+          ['Good body mechanics is used to avoid injury to the patient and assisting staff, but does NOT prevent deformities.', false],
+          ['Excess weight and smoking are considered risk factors for back trouble.', true],
+          ['The line of gravity is an imaginary horizontal line drawn through the top of the head.', false],
+          ['The wider the base of support and the higher the center of gravity, the greater the stability.', false],
+          ['When lifting, the load should be kept as far away from the body as possible.', false],
+          ['To maintain proper body alignment, you should tuck in your buttocks, pull your abdomen in and up, and keep your chin in.', true],
+          ['Movements during physical tasks should be jerky and fast to save time.', false],
+          ['Rocking backward or forward on your feet uses body weight as a pushing or pulling force.', true],
+          ['When moving an object, you should turn by twisting your back while keeping feet fixed.', false],
+          ['It is easier to pull, push, or roll an object than it is to lift it.', true],
+          ['Keeping the work at a comfortable height avoids excessive bending at the waist.', true],
+          ['During pivoting, the object should be held at knee height and far from the body.', false],
+          ['Both feet should be turned at the same time during pivoting.', true]
+        ],
+        match: [
+          { title: 'Core Definitions (Set 1)', pairs: [['Body Mechanics', 'Coordinated safe use of body for motion & balance'], ['Posture', 'Alignment permitting good skeletal balance'], ['Center of Gravity', 'Pelvic area; half weight above/below'], ['Line of Gravity', 'Imaginary vertical line to base of support']] },
+          { title: 'Common Mistakes (Set 2)', pairs: [['Back bent, legs straight', 'Causes skeletal strains; bend knees/hips'], ['Load far away', 'Increases strain; keep close to body'], ['Bending & twisting', 'Risk of back injury; pivot with feet'], ['Fast jerking motion', 'Increases force; use smooth motion']] },
+          { title: 'Body Actions (Set 3)', pairs: [['Pivoting', 'Squat bending hips/knees; avoid waist twist'], ['Reaching', 'Stand directly in front; use stool'], ['Lifting', 'Use leg muscles; keep back straight'], ['Standing', 'Weight slightly forward on outside of feet']] },
+          { title: 'Stability Rules (Set 4)', pairs: [['Horizontal division', 'Half weight above, half below pelvis'], ['Vertical division', 'Half weight to each side'], ['One foot ahead', 'Back-to-front stability'], ['Flexed knees', 'Absorbs jolts']] }
+        ]
+      },
+      vitals: {
+        mcq: [
+          ['Vital signs include all of the following EXCEPT:', ['Temperature', 'Pulse', 'Weight', 'Blood pressure'], 2],
+          ['Vital signs should be assessed on admission to obtain:', ['Baseline data', 'Discharge plan', 'Surgical consent', 'Dietary history'], 0],
+          ['Which site is contraindicated in a patient with diarrhea or rectal surgery?', ['Oral', 'Axillary', 'Rectal', 'Tympanic'], 2],
+          ['Average normal oral temperature for an adult is:', ['36.5°C', '37°C', '37.5°C', '38°C'], 1],
+          ['The average normal axillary temperature for an adult is:', ['36.5°C', '37°C', '37.5°C', '38°C'], 0],
+          ['The average normal rectal temperature for an adult is:', ['36.5°C', '37°C', '37.5°C', '38°C'], 2],
+          ['Pulse is defined as a wave of blood created by contraction of the:', ['Right atrium', 'Right ventricle', 'Left ventricle', 'Aorta'], 2],
+          ['Pulse deficit is the difference between:', ['Systolic and diastolic BP', 'Heart rate and respiratory rate', 'Peripheral pulse rate and apical pulse rate', 'Radial and femoral pulse'], 2],
+          ['Before administering digitalis, the nurse should count the:', ['Radial pulse', 'Apical pulse', 'Carotid pulse', 'Pedal pulse'], 1],
+          ['Apical pulse is obtained by listening over the apex of the heart, located at:', ['2nd rib right side', '5th–6th rib about 3 inches (8 cm) left of median line, below nipple', '7th rib midline', '3rd intercostal space right side'], 1],
+          ['Which factor increases pulse rate in response to lowered blood pressure from vasodilatation?', ['Age', 'Sex', 'Fever', 'Rest'], 2],
+          ['An excessively fast heart rate (>100 beats/min) is called:', ['Bradycardia', 'Tachycardia', 'Dysrhythmia', 'Apnea'], 1],
+          ['A heart rate in an adult of 60 beats/min or less is called:', ['Bradycardia', 'Tachycardia', 'Eupnea', 'Hypertension'], 0],
+          ['Irregular pulse rhythm is referred to as:', ['Tachycardia', 'Bradycardia', 'Dysrhythmia or arrhythmia', 'Pulse deficit'], 2],
+          ['Pulse volume/strength refers to the force of blood with each beat; it can range from:', ['Weak to strong', 'Regular to irregular', 'Absent to bounding', 'Full to empty'], 2],
+          ['Which pulse site is located at the foot (dorsum of foot)?', ['Popliteal', 'Posterior tibial', 'Pedal (dorsalis pedis)', 'Femoral'], 2],
+          ['Blood pressure is the force exerted by blood against the wall of arteries when the:', ['Right atrium contracts', 'Left ventricle contracts', 'Ventricles are at rest', 'Valves open'], 1],
+          ['The pressure of blood due to ventricular contraction (height of blood wave) is:', ['Systolic pressure', 'Diastolic pressure', 'Pulse pressure', 'Mean pressure'], 0],
+          ['The pressure when ventricles are at rest is:', ['Systolic pressure', 'Diastolic pressure', 'Pulse pressure', 'Hypertension'], 1],
+          ['Pulse pressure is the difference between:', ['Systolic and mean pressure', 'Systolic and diastolic pressures', 'Diastolic and venous pressure', 'Heart rate and pulse rate'], 1],
+          ['Average blood pressure of a healthy adult is:', ['100/60 mmHg', '120/80 mmHg', '140/90 mmHg', '90/60 mmHg'], 1],
+          ['Hypertension is abnormally high BP, usually asymptomatic and contributing factor to:', ['Renal stones', 'Myocardial infarction', 'Asthma', 'Anemia'], 1],
+          ['Elevated blood pressure of unknown cause is:', ['Primary hypertension', 'Secondary hypertension', 'Hypotension', 'Orthostatic hypotension'], 0],
+          ['Abnormally low BP below 100 mmHg systolic is:', ['Hypertension', 'Hypotension', 'Tachycardia', 'Dysrhythmia'], 1],
+          ['Orthostatic hypotension occurs when the client changes position suddenly from:', ['Lying to sitting only', 'Sitting or standing position', 'Standing to lying', 'Walking to running'], 1],
+          ['External respiration is the process of:', ['Exchange between cells and blood only', 'Taking oxygen into and eliminating carbon dioxide from the body', 'Air movement only in trachea', 'Glottis closure'], 1],
+          ['Internal respiration refers to exchange of gases between:', ['Lungs and atmosphere', 'Cells and blood', 'Larynx and trachea', 'Alveoli and capillaries'], 1],
+          ['Inhalation (inspiration) is an active process where inspiratory muscles contract resulting in:', ['Decreased intrathoracic volume', 'Increased intrathoracic volume as lungs expand', 'Positive airway pressure', 'Passive recoil'], 1],
+          ['Expiration is basically:', ['Active process', 'Passive process', 'Requires strong contraction', 'Only through mouth'], 1],
+          ['Movement of air in and out of the lungs is called:', ['Respiration', 'Ventilation', 'Diffusion', 'Oxygenation'], 1],
+          ['Costal (thoracic) breathing involves:', ['Diaphragm only', 'External intercostals and accessory muscles like sternocleidomastoid', 'Abdominal muscles only', 'Larynx muscles'], 1],
+          ['Diaphragmatic breathing is observed by movement of the:', ['Chest upward only', 'Abdomen', 'Neck', 'Shoulders'], 1],
+          ['Normal breathing rate is called:', ['Eupnea', 'Tachypnea', 'Bradypnea', 'Dyspnea'], 0],
+          ['Abnormal increase in respiration is:', ['Eupnea', 'Tachypnea', 'Bradypnea', 'Apnea'], 1],
+          ['Stop of breathing or absence of breathing is:', ['Dyspnea', 'Tachypnea', 'Bradypnea', 'Apnea'], 3],
+          ['Difficult or labored breathing is:', ['Eupnea', 'Dyspnea', 'Bradypnea', 'Apnea'], 1],
+          ['Which factor decreases respiratory rate and depth?', ['Exercise', 'Stress', 'Narcotics (medications)', 'High altitude'], 2],
+          ['How does age affect respiration?', ['Lung elasticity increases with age', 'As adult ages, lung elasticity decreases and respiratory rate increases', 'Lung capacity increases in elderly', 'No effect'], 1],
+          ['A cough is an essential protective act that secures removal of mucus, noxious substances, and infections from:', ['Stomach and intestine', 'Larynx, trachea, and larger bronchi', 'Alveoli only', 'Pleural space'], 1],
+          ['Cough mechanism consists of initial irritation, deep inspiration, quick closure of glottis, forceful contraction of expiratory muscles, and:', ['Upward push of the diaphragm', 'Relaxation of diaphragm', 'Closure of epiglottis', 'Decreased intrathoracic pressure'], 0],
+          ['Irritating nonproductive cough is called:', ['Dry cough', 'Moist cough', 'Productive cough', 'Croup'], 0],
+          ['For a moist cough, which of the following is a nursing measure?', ['Give cough suppressants', 'Teach deep breathing and coughing exercise', 'Limit fluid intake', 'Keep head of bed flat'], 1],
+          ['When assessing a patient for a moist cough, wheezing indicates:', ['Normal airway', 'Airway obstruction', 'Fluid overload', 'Dry cough'], 1],
+          ['Suppressants are drugs that:', ['Dilate bronchioles', 'Suppress cough', 'Increase sputum', 'Stimulate cilia'], 1],
+          ['To count respirations without patient awareness, the nurse should:', ['Tell the patient you are counting', 'Assess after taking pulse while still holding the hand', 'Count for 15 seconds only', 'Ask the patient to breathe deeply'], 1]
+        ],
+        tf: [
+          ['Vital signs should be assessed only when the patient complains of pain.', false],
+          ['Pulse oximetry and pain may be added to vital signs.', true],
+          ['Oral temperature is safe for an unconscious patient.', false],
+          ['Oral temperature should be avoided after drinking hot or cold fluids.', true],
+          ['Axillary temperature is contraindicated in skin disease or axillary operation.', true],
+          ['Rectal temperature is preferred in a patient with diarrhea.', false],
+          ['Normal body temperature range is 36.6°C–37.2°C.', true],
+          ['Normally pulse rate is equal to heart rate.', true],
+          ['Counting pulse is an indirect measure to assess heart rate.', true],
+          ['Apical pulse is counted before administering digitalis.', true],
+          ['After puberty, the average male pulse rate is slightly higher than the female\'s.', false],
+          ['Exercise normally increases pulse rate with activity.', true],
+          ['Hemorrhage (loss of blood) normally decreases pulse rate.', false],
+          ['Stress increases heart rate and force of heartbeat due to sympathetic stimulation.', true],
+          ['Position changes from lying to sitting/standing cause venous pooling and transient decrease in blood return, increasing heart rate.', true],
+          ['Tachycardia is heart rate > 100 bpm in adult.', true],
+          ['Bradycardia is heart rate 60 bpm or less in adult.', true],
+          ['Pulse volume is also called pulse strength or amplitude.', true],
+          ['Diastolic pressure is written over systolic pressure in BP record.', false],
+          ['Secondary hypertension is elevated BP of unknown cause.', false],
+          ['Hypotension can be caused by analgesia, bleeding, severe burn, and dehydration.', true],
+          ['Orthostatic hypotension occurs when client changes position suddenly.', true],
+          ['Obesity, smoking, heavy alcohol, and lack of exercise are factors associated with hypertension.', true],
+          ['Bladder cuff too narrow or too wide is a common error in BP assessment.', true],
+          ['Arm should be above level of heart when measuring BP.', false],
+          ['Assessing BP immediately after a meal or while smoking is correct.', false],
+          ['Deflating cuff too quickly or slowly is a common error.', true],
+          ['Inhalation is passive and expiration is active.', false],
+          ['External respiration = intake O2 & elimination CO2 from body.', true],
+          ['Internal respiration = exchange between cells and blood.', true],
+          ['Sympathomimetic drugs (e.g., albuterol) dilate bronchioles.', true],
+          ['High altitude decreases oxygen content, so rate and depth of respiration increase.', true],
+          ['Men normally have larger lung capacity than women, so lower respiratory rate.', true],
+          ['Cough is the most efficient mechanism for clearing upper airways.', true],
+          ['For a dry cough, staying hydrated helps thin mucus and keep mucous membranes moist.', true],
+          ['For moist cough, put patient with head of bed elevated 45° and reposition at least every 2 hours.', true],
+          ['Oral care should be provided every 4 hours for moist cough.', true],
+          ['Suppressants are prescribed by physician to suppress cough.', true]
+        ],
+        match: [
+          { title: 'Pulse Sites (Set 1)', pairs: [['Temporal', 'Side of the head'], ['Carotid', 'Neck'], ['Apical', 'Apex of heart (5th–6th rib)'], ['Radial', 'Wrist (thumb side)']] },
+          { title: 'Respiratory Patterns (Set 2)', pairs: [['Eupnea', 'Normal breathing rate'], ['Tachypnea', 'Abnormal increase in rate'], ['Bradypnea', 'Abnormal decrease in rate'], ['Apnea', 'Absence / stop of breathing']] },
+          { title: 'Blood Pressure Terms (Set 3)', pairs: [['Systolic pressure', 'Ventricular contraction'], ['Diastolic pressure', 'Ventricles at rest'], ['Pulse pressure', 'Systolic minus diastolic'], ['Primary hypertension', 'Unknown cause elevated BP']] }
+        ]
+      },
+      meds: {
+        mcq: [
+          ['Any substance that alters physiologic function and positively or negatively affects health is called:', ['Drug', 'Medication', 'Vaccine', 'Antidote'], 0],
+          ['A drug administered for its therapeutic effects to prevent, treat, or cure a disease is:', ['Drug', 'Medication', 'Chemical', 'Toxin'], 1],
+          ['All medications are drugs, but:', ['Not all drugs are medications', 'All drugs are medications', 'Drugs are only for diagnosis', 'Medications are always toxic'], 0],
+          ['Barium for X-ray is an example of medication used for:', ['Diagnostic purposes', 'Curing diseases', 'Preventing diseases', 'Restoring normal function'], 0],
+          ['Nitrate to relieve chest pain is an example of:', ['Diagnostic use', 'Treatment of diseases (relieve symptoms)', 'Cure of malaria', 'Prevention'], 1],
+          ['Digitalis is given to:', ['Relieve chest pain', 'Restore normal functions', 'Supply deficient substances', 'Diagnostic X-ray'], 1],
+          ['Insulin is an example of medication used to:', ['Cure disease', 'Supply the body with deficient substances', 'Diagnose impairment', 'Prevent polio'], 1],
+          ['Quinine to cure malaria is an example of:', ['Preventive medication', 'Curative medication', 'Diagnostic medication', 'Local effect'], 1],
+          ['Vaccines (polio, chickenpox, swine flu) are used for:', ['Treatment', 'Diagnosis', 'Cure', 'Prevention'], 3],
+          ['The desired response of a medication is called:', ['Therapeutic effect', 'Side effect', 'Adverse effect', 'Toxic effect'], 0],
+          ['Aspirin is analgesic, anti-pyretic, anti-inflammatory, and reduces platelet aggregation. This is an example of:', ['Local effect', 'Systemic effect', 'Multiple therapeutic effects', 'Synergistic effect'], 2],
+          ['Nasal drops exerting effect only on mucous membranes of nose/throat is:', ['Systemic effect', 'Local effect', 'Side effect', 'Toxic effect'], 1],
+          ['An effect of a drug on the total body after absorption and distribution to distant sites is:', ['Local effect', 'Systemic effect', 'Therapeutic effect', 'Tolerance'], 1],
+          ['A predictable and unavoidable secondary effect produced at usual therapeutic dose is:', ['Adverse effect', 'Side effect', 'Toxic effect', 'Synergistic effect'], 1],
+          ['An unpredictable and undesired immunological response to a medication (e.g., paracetamol rash/swelling) is:', ['Side effect', 'Adverse effect (allergic reaction)', 'Therapeutic effect', 'Cumulative effect'], 1],
+          ['Excessive accumulation of a drug causing harmful effect, treated by antidotes (e.g., Narcan for morphine), is:', ['Side effect', 'Adverse effect', 'Toxic effect', 'Tolerance effect'], 2],
+          ['When two drugs combined have an effect greater than when given separately (magnified reaction), this is:', ['Antagonistic', 'Synergistic effect', 'Cumulative', 'Tolerance'], 1],
+          ['When two drugs given simultaneously result in less effect than either alone, this is:', ['Antagonistic effect', 'Synergistic effect', 'Toxic effect', 'Local effect'], 0],
+          ['When a person needs a larger dose to achieve therapeutic action (e.g., morphine sulfate), this is:', ['Cumulative effect', 'Tolerance effect', 'Toxic effect', 'Side effect'], 1],
+          ['Gradual accumulation of a drug due to inadequate liver function leading to toxic/synergistic effects is:', ['Tolerance', 'Antagonism', 'Cumulative effect', 'Side effect'], 2],
+          ['Drug forms can be classified into three types; which is correct?', ['Solid, liquid, semi-solid', 'Oral, parenteral, topical', 'Tablet, capsule, syrup', 'Local, systemic, therapeutic'], 0],
+          ['Powdered medication compressed into a hard disk or cylinder is:', ['Tablet', 'Capsule', 'Gel', 'Lozenge'], 0],
+          ['Medication covered in a gelatin shell is:', ['Tablet', 'Capsule', 'Suppository', 'Patch'], 1],
+          ['A clear or translucent semisolid that liquefies when applied to skin is:', ['Ointment', 'Gel or jelly', 'Lotion', 'Powder'], 1],
+          ['A flat, round, or oval preparation that dissolves in mouth is:', ['Tablet', 'Lozenge', 'Syrup', 'Suspension'], 1],
+          ['Finely divided, undissolved particles in liquid medium that should be shaken before use is:', ['Solution', 'Suspension', 'Syrup', 'Lotion'], 1],
+          ['Medication combined in a water and sugar solution is:', ['Suspension', 'Syrup', 'Solution', 'Gel'], 1],
+          ['An easily melted medication in a firm base (gelatin) inserted into rectum, vagina, or urethra is:', ['Suppository', 'Transdermal patch', 'Ointment', 'Capsule'], 0],
+          ['Unit dose applied directly to skin for diffusion and absorption into bloodstream is:', ['Suppository', 'Transdermal patch', 'Lotion', 'Powder'], 1],
+          ['Which of the following is a factor affecting medication action?', ['Developmental stage (age)', 'Gender, weight, diet', 'Route, excretion, psychological factors', 'All of the above'], 3],
+          ['Which route is easiest and most commonly used, economical, and comfortable?', ['Oral route', 'I.V route', 'I.M route', 'Inhalation'], 0],
+          ['Which is a disadvantage of the oral route?', ['Expensive', 'Risk of infection', 'Nausea, vomiting, unpleasant taste, GIT irritation', 'Rapid absorption'], 2],
+          ['Oral route is contraindicated in all EXCEPT:', ['Unconscious patient', 'Nausea and vomiting', 'Oral surgery', 'Patient with mild headache'], 3],
+          ['Which route has more rapid absorption and is recommended for critically ill patients via IV infusion?', ['Oral', 'Topical', 'Parenteral', 'Rectal'], 2],
+          ['Disadvantages of parenteral routes include all EXCEPT:', ['Risk of infection', 'Expensive', 'Dangerous rapid absorption (IM/IV)', 'Slow absorption'], 3],
+          ['Parenteral routes are contraindicated in:', ['Critically ill patients', 'Patient with bleeding tendency and anxious patients', 'Severe dehydration', 'Unconscious patients'], 1],
+          ['Which of the following is NOT a component of a medication order?', ['Full name of client', 'Date & time order written', 'Name, dosage, frequency, route of drug', 'Client\'s blood type'], 3],
+          ['A single order for a medication given immediately and only once (e.g., furosemide 20mg IV stat) is:', ['Stat order', 'Single order', 'Standing order', 'PRN order'], 0],
+          ['A one-time order written for pre-operative medication (e.g., Seconal 100mg hs before surgery) is:', ['Stat order', 'Single order (one-time order)', 'Standing order', 'PRN order'], 1],
+          ['An order that applies to all patients in a unit or for specific number of days until canceled is:', ['Stat', 'PRN', 'Standing order', 'Verbal'], 2],
+          ['An order from Latin "Pro Re Nata" = as needed (pain/nausea meds) is:', ['Stat', 'Single', 'Standing', 'PRN order'], 3],
+          ['Verbal orders are accepted only:', ['Routinely', 'In an emergency (e.g., CPR) when physician and nurse are physically present in same room', 'By phone anytime', 'For discharge meds'], 1],
+          ['When computerized medical record is standard, which orders become unnecessary?', ['Verbal', 'Handwritten, telephone, and fax orders', 'PRN', 'Stat'], 1],
+          ['Which of the following is one of the Ten Rights of Medication Administration?', ['Right diagnosis', 'Right documentation', 'Right hospital', 'Right physician'], 1],
+          ['Pour medicine from the side opposite of the label because:', ['It looks better', 'To prevent spilling on label and obscuring it', 'To increase speed', 'To mix it'], 1],
+          ['How many ml equals 1 teaspoon (tsp)?', ['1 ml', '5 ml', '15 ml', '30 ml'], 1],
+          ['How many ml equals 1 tablespoon?', ['5 ml', '15 ml', '30 ml', '240 ml'], 1],
+          ['180 ml is equivalent to:', ['1 teaspoon', '1 tablespoon', '1 cupful', '1 quart'], 2],
+          ['BID means:', ['Three times daily', 'Twice daily', 'Four times daily', 'Every other day'], 1],
+          ['QID means:', ['Twice daily', 'Three times daily', 'Four times daily', 'Every other day'], 2],
+          ['E.O.D means:', ['Every day', 'Every other day', 'At bed time', 'In the morning'], 1],
+          ['ABT means:', ['Before meals', 'At bed time', 'After meals', 'Every night only'], 1],
+          ['Medications given within how many minutes before or after scheduled time meet the right-time standard?', ['5 minutes', '15 minutes', '30 minutes', '60 minutes'], 2],
+          ['Regarding Right Documentation, medication administration should be documented:', ['Before giving', 'After giving it, not before', 'Next shift', 'Only if error occurs'], 1],
+          ['If a medication order says "do not give if pulse is less than 60", this relates to:', ['Right client', 'Right assessment', 'Right route', 'Right refusal'], 1],
+          ['Most medication errors occur during:', ['Prescription stage', 'Transcription stage', 'Preparation stage', 'Administration stage'], 3],
+          ['Misinterpretation of abbreviations is an example of:', ['Prescription error', 'Transcription/interpretation error', 'Preparation error', 'Administration error'], 1],
+          ['Calculation error during drug preparation is:', ['Prescription error', 'Transcription error', 'Preparation error', 'Administration error'], 2],
+          ['Compare the label of medication container with the order three times. Which is NOT one of these times?', ['Before removing container from cabinet', 'Before pouring measured amount', 'After giving to patient', 'Before returning container to cabinet'], 2],
+          ['Who is allowed to change labels on medicine containers?', ['Nurse', 'Patient', 'Only the pharmacist', 'Nurse aide'], 2],
+          ['What should the nurse do with excess drug or drug refused by patient?', ['Return to container', 'Do NOT return to container', 'Pour into another bottle', 'Save for next patient'], 1],
+          ['When pouring liquid medication, the medicine glass should be held at:', ['Below eye level', 'Eye level', 'Above head', 'On the floor'], 1],
+          ['After administering medication, which is correct regarding recording?', ['Record before giving', 'Record only administered drug after giving', 'Record refused drug as given', 'Don\'t record errors'], 1]
+        ],
+        tf: [
+          ['All medications are drugs, but not all drugs are medications.', true],
+          ['Medication used for diagnostic purposes includes barium for X-ray.', true],
+          ['Digitalis is used to cure malaria.', false],
+          ['Insulin supplies the body with deficient substances.', true],
+          ['Aspirin has only one therapeutic effect.', false],
+          ['Local effect means effect on total body after absorption.', false],
+          ['Side effects are unpredictable and undesired immunological responses.', false],
+          ['Narcan is an antidote given to reverse toxic effects of morphine.', true],
+          ['Synergistic effect is a magnified reaction when two drugs combined.', true],
+          ['Antagonistic effect occurs when two drugs given simultaneously have greater effect than alone.', false],
+          ['Tolerance requires larger dose to achieve therapeutic action.', true],
+          ['Cumulative effect occurs due to inadequate liver function.', true],
+          ['Suspension should be shaken before use.', true],
+          ['Suppositories are inserted into rectum, vagina, or urethra.', true],
+          ['Transdermal patch is applied to skin for diffusion into bloodstream.', true],
+          ['Route of administration, excretion, psychological factors, illness, and time are factors affecting medication action.', true],
+          ['Oral route is safe in unconscious patients.', false],
+          ['Oral route may discolor teeth or have unpleasant taste.', true],
+          ['Parenteral routes are cheaper than oral routes.', false],
+          ['I.M and I.V routes are dangerous due to rapid absorption.', true],
+          ['Intraosseous route means into the bone.', true],
+          ['Intrathecal/intraspinal route means into the joint.', false],
+          ['Epidural route means into epidural space.', true],
+          ['Intracardiac means into the heart muscle.', true],
+          ['A stat order is given immediately and only once.', true],
+          ['PRN comes from "Pro Re Nata" = as needed.', true],
+          ['Verbal order can be accepted routinely without emergency.', false],
+          ['Adult clients have the right to refuse medication.', true],
+          ['The nurse should ensure client is informed of consequences of refusal and communicate to provider.', true],
+          ['Medication can be prepared from an unmarked container if busy.', false],
+          ['If a drug has two commonly used names, only one name should appear on label.', false],
+          ['The nurse should touch medicine with hands to check consistency.', false],
+          ['Don\'t talk with others while preparing drugs.', true],
+          ['Don\'t pour a drug from one bottle to another.', true],
+          ['Never leave medicine cabinet unlocked.', true],
+          ['Medicine glasses can be wet before pouring.', false],
+          ['A patient can carry a drug to another patient.', false],
+          ['Record any drug errors for patient safety and follow-up.', true],
+          ['Proper storage of medications is essential to maintain efficacy and ensure patient safety.', true]
+        ],
+        match: [
+          { title: 'Drug Forms (Set 1)', pairs: [['Tablet', 'Compressed disk/cylinder'], ['Capsule', 'Gelatin shell'], ['Suspension', 'Undissolved particles; shake well'], ['Transdermal patch', 'Applied to skin for diffusion']] },
+          { title: 'Abbreviations (Set 2)', pairs: [['BID', 'Twice daily'], ['TID', 'Three times a day'], ['QID', 'Four times a day'], ['ABT', 'At bed time']] },
+          { title: 'Order Types (Set 3)', pairs: [['Stat order', 'Immediately, only once'], ['Single order', 'One-time / pre-op'], ['Standing order', 'Unit-wide or until canceled'], ['PRN order', 'As needed (Pro Re Nata)']] }
+        ]
+      },
+      heatcold: {
+        mcq: [
+          ['Heat and cold are common types of pain-relief therapies that are:', ['Noninvasive and no additive', 'Invasive and additive', 'Surgical and invasive', 'Only for systemic effects'], 0],
+          ['Heat/cold application is defined as stimulation of skin and underlying tissues to decrease:', ['Pain only', 'Pain, muscle spasms, or inflammation', 'Blood flow and healing', 'Body temperature only'], 1],
+          ['Heat application causes:', ['Vasodilation (enlargement of blood vessels)', 'Vasoconstriction', 'Decreased blood flow', 'Reduced oxygen to tissues'], 0],
+          ['Which of the following is a local effect of heat?', ['Vasoconstriction', 'Vasodilation and increased blood flow', 'Decreased capillary permeability', 'Slow bacterial growth'], 1],
+          ['Heat brings to affected area all EXCEPT:', ['Oxygen', 'Nutrients', 'Antibodies and leukocytes', 'Bacteria'], 3],
+          ['Heat is used for clients with:', ['Active hemorrhage', 'Joint stiffness and low back pain', 'Open wound', 'Localized malignant tumor'], 1],
+          ['Systemic effect of heat on a large body area leads to:', ['Vasoconstriction → ↑ BP → shivering', 'Excessive peripheral vasodilatation → Drop in BP → Fainting attack', 'Increased blood pressure → hypertension', 'Decreased inflammation only'], 1],
+          ['The usual tissue temperature level to determine physiologic response to heat is:', ['20–25°C', '30–35°C', '40–45°C', '50–60°C'], 2],
+          ['Which is an indication of moist heat application?', ['Reduce swelling/edema', 'Decrease hemorrhage', 'Relieve local pain, stiffness, or aching of muscles and joints', 'Produce reactive hyperemia'], 2],
+          ['Which form of moist heat has greater, faster effects and penetrates better?', ['Dry heat', 'Water in contact with skin', 'Ice bag', 'Electrical pad'], 1],
+          ['Guidelines for moist heat application: don\'t apply heat for longer than:', ['5 minutes', '10 minutes', '20 minutes', '60 minutes'], 2],
+          ['If there is swelling, which should be used first?', ['Heat first, then cold', 'Cold first, and then heat', 'Only heat', 'Only hot water bag'], 1],
+          ['Heat should NOT be used in:', ['Chilly client', 'Poor circulation or diabetes', 'Wound healing', 'Joint stiffness'], 1],
+          ['Increased capillary permeability from moist heat leads to:', ['Decreased edema', 'Extracellular fluid and substance (plasma) passing through capillary wall causing edema', 'Vasoconstriction', 'Reduced blood flow'], 1],
+          ['Complications of heat include burns (pain, excess redness, blisters, pale skin). Which persons are at risk?', ['Fair skin', 'People with problems sensing pain', 'Persons with metal implants, very young, elderly', 'All of the above'], 3],
+          ['Contraindication for heat application includes:', ['Chilly client', 'Joint stiffness', 'The first 24 hours after traumatic injury', 'Low back pain'], 2],
+          ['Why is heat contraindicated in active hemorrhage?', ['Heat causes vasodilatation and increases bleeding', 'Heat causes vasoconstriction', 'Heat decreases capillary permeability', 'Heat lowers BP'], 0],
+          ['Why is heat contraindicated in localized malignant tumor?', ['It decreases cell growth', 'It increases cell growth and accelerates metastases', 'It causes vasoconstriction', 'It slows circulation'], 1],
+          ['Cold application slows down blood flow by causing:', ['Vasodilation', 'Vasoconstriction', 'Increased capillary permeability', 'Increased inflammation'], 1],
+          ['Which is a local effect of cold?', ['Vasodilation', 'Vasoconstriction and local anesthetic effect', 'Increased bacterial growth', 'Increased capillary permeability'], 1],
+          ['Systemic effect of excessive cold application leads to:', ['Vasodilation → drop in BP', 'Vasoconstriction → Increase blood pressure → Prolonged cold (shivering)', 'Fainting attack', 'Increased bleeding'], 1],
+          ['Indication of dry cold applications includes:', ['Chilly client', 'Sprains, strains, bumps, and bruises', 'Active hemorrhage in large vessel', 'Joint stiffness from cold'], 1],
+          ['Cold treatment should be used for how long after an injury?', ['1–2 hours', '6–12 hours', '24 to 48 hours after an injury', '1 week'], 2],
+          ['When applying cold packs, remove cold for 10 minutes and reapply; do not use for more than:', ['5 minutes', '10 minutes', '20 minutes at a time', '60 minutes'], 2],
+          ['Why wrap ice or ice packs in a thin towel before applying?', ['To increase cold effect', 'To protect skin from direct extreme cold', 'To reduce weight', 'To speed melting'], 1],
+          ['Contraindication for dry cold application includes:', ['Sprain', 'Bruise', 'Open wound and impaired circulation', 'Muscle spasm'], 2],
+          ['Why is cold contraindicated in impaired circulation?', ['Cold can further impair nourishment of the tissue by decreasing blood flow', 'Cold causes vasodilation', 'Cold increases bleeding', 'Cold accelerates metastases'], 0],
+          ['People who react by decrease BP to cold application are:', ['Allergic/hypersensitive', 'Some people react by decrease BP', 'Hypertensive patients only', 'Diabetic patients only'], 1],
+          ['Temperature for "Very cold" application (ice bag) is:', ['Below 15°C', '15–18°C', '18–27°C', '27–37°C'], 0],
+          ['Temperature for "Cold packs" is:', ['Below 15°C', '15–18°C', '18–27°C', '37–40°C'], 1],
+          ['Temperature for "Cool compresses" is:', ['15–18°C', '18–27°C', '27–37°C', '40–46°C'], 1],
+          ['Temperature for "Tepid" (Alcohol sponge bath) is:', ['18–27°C', '27–37°C', '37–40°C', 'Above 46°C'], 1],
+          ['Temperature for "Warm bath" is:', ['27–37°C', '37–40°C', '40–46°C', 'Above 46°C'], 1],
+          ['Temperature for "Hot soak, hot compresses" is:', ['37–40°C', '40–46°C', '27–37°C', 'Above 46°C'], 1],
+          ['Temperature for "Very hot" (Hot water bag for adult) is:', ['40–46°C', 'Above 46°C', '37–40°C', 'Below 15°C'], 1],
+          ['Which is the more common source of dry heat, inexpensive, but improper use leads to burning?', ['Ice bag', 'Hot water bag (bottle)', 'Electrical pad', 'Sitz bath'], 1],
+          ['Which method provides constant heat, is lightweight, and some have waterproof covers placed over moist dressing?', ['Hot water bottle', 'Electrical pads', 'Ice bag', 'Compress'], 1],
+          ['Compresses are moist gauze dressings applied to a wound; they can be:', ['Either warm or cold', 'Only warm', 'Only dry', 'Only cold'], 0],
+          ['Soak refers to immersing a body part in a solution; sterile technique is generally indicated for:', ['Closed wound', 'Open wound', 'Healthy skin', 'Normal bath'], 1],
+          ['Sitz bath or hip bath is used to soak client\'s:', ['Pelvic area', 'Hands', 'Feet', 'Head'], 0],
+          ['Cooling sponge bath promotes heat loss through conduction and is accompanied by:', ['Hot water bottle', 'Antipyretic medication', 'Ice bag on head', 'Electrical pad'], 1]
+        ],
+        tf: [
+          ['Heat and cold are noninvasive and no additive pain-relief therapies for muscle and joint pain.', true],
+          ['Heat causes vasoconstriction and reduces blood flow.', false],
+          ['Heat brings oxygen, nutrients, antibodies, and leukocytes to tissues.', true],
+          ['Heat is used to relieve pain, relax muscles, and decrease joint stiffness.', true],
+          ['Heat always decreases inflammation.', false],
+          ['Applying heat to a large body area causes excessive peripheral vasodilatation, drop in BP, and fainting.', true],
+          ['Duration, rate of increase, size of area, and tissue temp determine extent of physiologic response to heat.', true],
+          ['Moist heat penetrates better and has faster effects than dry heat.', true],
+          ['Heat should be applied for longer than 20 minutes routinely.', false],
+          ['If there is swelling, use heat first and then cold.', false],
+          ['Heat is safe in poor circulation or diabetes.', false],
+          ['You can lie down on a heating pad and fall asleep safely.', false],
+          ['Increased capillary permeability from heat leads to edema.', true],
+          ['Fair skin, people with sensory problems, metal implants, very young, and elderly are at risk for heat burns.', true],
+          ['Heat is indicated during the first 24 hours after traumatic injury.', false],
+          ['Heat is contraindicated in active hemorrhage, non-inflammatory edema, skin disorder, and malignant tumor.', true],
+          ['Cold application causes vasoconstriction and decreases capillary permeability.', true],
+          ['Cold slows bacterial growth and has local anesthetic effect.', true],
+          ['Excessive cold causes vasoconstriction, increases BP, and prolonged cold causes shivering.', true],
+          ['Cold is indicated for sprains, strains, bumps, and bruises.', true],
+          ['Cold increases hemorrhage and swelling.', false],
+          ['Cold can facilitate muscular contraction for neurogenic weakness and muscle re-education.', true],
+          ['Cold treatment should be used for 24–48 hours after injury.', true],
+          ['Apply cold packs for more than 20 minutes at a time.', false],
+          ['Wrap ice/ice packs in thin towel before applying.', true],
+          ['Cold is contraindicated in open wound and impaired circulation.', true],
+          ['Some people react by decrease BP to cold application.', true],
+          ['Very cold temperature is 18–27°C.', false],
+          ['Hot water bag (bottle) is a common source of dry heat, inexpensive; improper use leads to burning.', true],
+          ['Electrical pads provide constant heat and are lightweight.', true],
+          ['Compresses are moist gauze dressings applied to a wound and can be warm or cold.', true],
+          ['Sterile technique in soak is generally indicated for open wound.', true],
+          ['Sitz bath soaks client\'s pelvic area.', true],
+          ['Cooling sponge bath is accompanied by antipyretic medication.', true]
+        ],
+        match: [
+          { title: 'Effects (Set 1)', pairs: [['Heat local effect', 'Vasodilation, ↑ blood flow, healing'], ['Heat systemic effect', 'Vasodilatation → ↓ BP → fainting'], ['Cold local effect', 'Vasoconstriction, local anesthetic'], ['Cold systemic effect', 'Vasoconstriction → ↑ BP → shivering']] },
+          { title: 'Temperature Ranges (Set 2)', pairs: [['Very cold (ice bag)', 'Below 15°C'], ['Tepid (sponge bath)', '27–37°C'], ['Hot (soak/compress)', '40–46°C'], ['Very hot (adult bag)', 'Above 46°C']] }
+        ]
+      },
+      asepsis: {
+        mcq: [
+          ['Asepsis is defined as:', ['Freedom from disease-causing microorganisms', 'Presence of pathogens on skin', 'Killing of all spores', 'Use of antibiotics'], 0],
+          ['The two basic types of asepsis are:', ['Medical asepsis and surgical asepsis', 'Local and systemic', 'Acute and chronic', 'Cleaning and disinfection'], 0],
+          ['Medical asepsis (clean technique) includes procedures used to:', ['Eliminate all spores', 'Reduce the number of microorganisms and prevent their spread', 'Sterilize surgical instruments', 'Kill viruses only'], 1],
+          ['Which of the following is included in medical asepsis?', ['Hand washing, standard precautions', 'Transmission-based precautions, PPE', 'All of the above', 'Autoclave'], 2],
+          ['In medical asepsis, an area/object is considered contaminated if it is:', ['Suspected of containing pathogens (e.g., used bedpan, floor, wet gauze)', 'Clean and dry', 'Sterilized', 'Open to air'], 0],
+          ['Surgical asepsis (sterile technique) includes procedures used to:', ['Reduce microorganisms only', 'Eliminate microorganisms from an area (destroys spores & viruses)', 'Clean bed linen', 'Wash hands only'], 1],
+          ['Purposes of medical asepsis include all EXCEPT:', ['Prevent cross infection in hospital environment', 'Control infection', 'Ensure patient comfort, safety, and psychological well-being', 'Sterilize open surgical wounds'], 3],
+          ['Cleanliness inhibits the growth of microorganisms. This refers to:', ['Disinfection', 'Cleaning', 'Sterilization', 'Contamination'], 1],
+          ['Cleaning involves removal of foreign materials like soil and organic material using:', ['Water only', 'Water and mechanical action with or without detergents', 'Autoclave only', 'Dry air'], 1],
+          ['When cleaning equipment soiled with blood, fecal matter, mucus, or pus, the nurse applies:', ['Mask, protective eyewear, and waterproof gloves', 'Only regular gloves', 'No protection', 'Sterile gown only'], 0],
+          ['Disinfection is the process of eliminating pathogenic organisms on:', ['Person\'s skin', 'Inanimate objects with exception of spores', 'Living tissue', 'Open wounds only'], 1],
+          ['A chemical substance used for disinfecting only inanimate objects (e.g., phenol, chlorine) is:', ['Antiseptic', 'Disinfectant', 'Antibiotic', 'Sterilizer'], 1],
+          ['A substance used on person\'s skin to inhibit growth and activity of microorganisms, but not necessarily destroy them, is:', ['Disinfectant', 'Antiseptic solution', 'Sterilizer', 'Detergent'], 1],
+          ['Sterilizing is the process that destroys:', ['All microorganisms, including spores and viruses', 'Only bacteria', 'Only vegetative organisms', 'Only viruses'], 0],
+          ['Which is NOT one of the 4 commonly used sterilization methods?', ['Moist heat (autoclave)', 'Gas (ethylene oxide)', 'Boiling water', 'Hand washing'], 3],
+          ['Autoclave supplies steam under pressure at 121°C to 123°C for:', ['5 min', '10 min', '29 min', '60 min'], 2],
+          ['Boiling water sterilization: water temp rises no higher than 100°C for:', ['5 min', '15 min', '29 min', '60 min'], 1],
+          ['Ultraviolet light is a type of:', ['Ionizing radiation', 'Non-ionizing radiation', 'Moist heat', 'Gas sterilization'], 1],
+          ['Contamination is the process by which something is:', ['Rendered unclean or unsterile', 'Sterilized', 'Disinfected', 'Cleaned'], 0],
+          ['An invasion of the body by pathogens or microorganism capable of producing disease is:', ['Contamination', 'Infection', 'Cleaning', 'Asepsis'], 1],
+          ['Nosocomial infection is classified as an infection associated with:', ['Food poisoning at home', 'Delivery of health care services in a health care facility', 'Community exposure only', 'Genetic disorder'], 1],
+          ['People or animals that show no symptoms of illness but have pathogens on/in their bodies that can be transferred to others are:', ['Susceptible hosts', 'Carriers', 'Reservoirs only', 'Infected cases'], 1],
+          ['Four major categories of microorganisms causing infection in humans are bacteria, viruses, fungi, and parasites. By far the most common are:', ['Bacteria', 'Viruses', 'Fungi', 'Parasites'], 0],
+          ['Local infection is limited to specific part of body where microorganisms remain; if they spread to different parts of body, it is:', ['Local infection', 'Systemic infection', 'Chronic infection', 'Acute infection'], 1],
+          ['Acute infection generally appears suddenly or lasts a short time, while chronic infection:', ['Occurs slowly, over long period, may last month or years', 'Lasts 1–2 days', 'Always systemic', 'Never contagious'], 0],
+          ['The chain of infection can only occur when:', ['2 links are intact', 'All six links in the chain are intact', 'Only reservoir exists', 'Host is immune'], 1],
+          ['How is the chain of infection stopped?', ['By breaking the chain at any of the links', 'By increasing pathogens', 'By leaving reservoir intact', 'By avoiding hand washing'], 0],
+          ['Which link in chain of infection is the pathogen capable of causing communicable diseases?', ['Reservoir', 'Infectious agent', 'Portal of exit', 'Susceptible host'], 1],
+          ['The reservoir (source) is a host which allows the pathogen to:', ['Die immediately', 'Live, possibly grow, and multiply', 'Escape only', 'Enter only'], 1],
+          ['Examples of reservoirs include:', ['Humans and animals', 'All of the above (humans, animals, environment)', 'Only humans', 'Only water'], 1],
+          ['A person who has disease but is not symptomatic/ill and may be referred to as \'colonized\' is a:', ['Susceptible host', 'Carrier', 'Pathogen', 'Vector'], 1],
+          ['Portal of exit refers to:', ['Route by which infectious microorganisms escape or leave the reservoir', 'Route to enter new host', 'Growth of microorganisms', 'Immune fight'], 0],
+          ['Pathogens that cause respiratory diseases usually escape through:', ['Skin', 'Respiratory tract (coughing and sneezing)', 'Urinary tract', 'Blood'], 1],
+          ['Mode of transmission requires:', ['No vehicle', 'A vehicle to carry microorganisms to other persons and places', 'Only direct touch', 'Sterile environment'], 1],
+          ['Portal or mode of entry is:', ['Reverse of portal of exit', 'The path for microorganism to get into a new host', 'Growth medium', 'Reservoir'], 1],
+          ['The person who is next exposed to the pathogen is the:', ['Reservoir', 'Susceptible host', 'Carrier', 'Infectious agent'], 1],
+          ['If a person exposed to pathogen does not develop infection because immune system fights it off, they may become a:', ['Reservoir only', 'Carrier without symptoms', 'Permanent source', 'Chronic case'], 1],
+          ['Why are susceptible hosts abundant in health care settings?', ['Strong immune systems', 'Compromised immune systems due to illness, treatments, or medications', 'High physical fitness', 'Adequate nutrition only'], 1],
+          ['The interval between invasion of body by pathogen and appearance of first symptoms is:', ['Prodromal stage', 'Incubation period (silence stage)', 'Full stage', 'Decline phase'], 1],
+          ['Which stage is the most infectious period where microorganisms grow and multiply, with nonspecific signs (malaise, low-grade fever, fatigue)?', ['Incubation', 'Prodromal stage', 'Convalescent', 'Decline'], 1],
+          ['The stage where individual experiences typical signs and symptoms of disease reaching great intensity is:', ['Prodromal', 'Full stage of illness or invasion stage', 'Decline', 'Incubation'], 1],
+          ['During which stage do host defenses overcome pathogens (though secondary infections may occur)?', ['Prodromal', 'Full stage', 'Decline phase', 'Incubation'], 2],
+          ['The stage representing recovery from infection where acute symptoms disappear and person returns to healthy state is:', ['Decline', 'Convalescent stage', 'Prodromal', 'Incubation'], 1],
+          ['The largest organ of the body that acts as a waterproof mechanical barrier between pathogens and body is:', ['Skin', 'Liver', 'Lungs', 'Stomach'], 0],
+          ['Which factor alters skin defense?', ['Cuts, abrasions, puncture wounds, laceration', 'Failure to bathe regularly', 'Excessive bathing reduces sebum', 'All of the above'], 3],
+          ['Sebum contains which substance that kills some bacteria?', ['Sugar', 'Fatty acid', 'Water only', 'Alcohol'], 1],
+          ['Intact multilayered mucosa of mouth provides:', ['Mechanical barrier', 'Hormonal barrier', 'Chemical sterilization', 'Gas exchange'], 0]
+        ],
+        tf: [
+          ['Asepsis is freedom from disease-causing microorganisms.', true],
+          ['Medical asepsis (clean technique) aims to eliminate all spores and viruses.', false],
+          ['Hand washing, standard precautions, transmission-based precautions, and PPE are included in medical asepsis.', true],
+          ['In medical asepsis, used bedpan, floor, and wet gauze are considered contaminated.', true],
+          ['Surgical asepsis (sterile technique) includes sterilization that destroys all microorganisms including spores and viruses.', true],
+          ['Cleaning involves use of water and mechanical action with or without detergents.', true],
+          ['When cleaning organic material (blood, pus), mask, protective eyewear, and waterproof gloves are applied.', true],
+          ['Disinfection eliminates pathogenic organisms on animate objects except spores.', false],
+          ['Disinfectant is used on person\'s skin to inhibit growth.', false],
+          ['Autoclave uses moist heat (steam under pressure 121–123°C for 29 min).', true],
+          ['Boiling water sterilization raises water temp higher than 100°C.', false],
+          ['Radiation includes both ionizing and non-ionizing (UV light = non-ionizing).', true],
+          ['Contamination means rendering something unclean or unsterile.', true],
+          ['Nosocomial infection develops during client\'s stay or manifests after discharge.', true],
+          ['Carriers are people/animals with obvious symptoms of illness.', false],
+          ['Bacteria are the most common infection-causing microorganisms.', true],
+          ['Acute infection occurs slowly over long period.', false],
+          ['Chain of infection occurs only when all 6 links are intact.', true],
+          ['Reservoir allows pathogen to live, possibly grow and multiply.', true],
+          ['Portal of exit is the reverse of portal of entry.', true],
+          ['Microorganisms can travel on their own without a vehicle.', false],
+          ['Susceptible hosts in health care settings often have compromised immune systems.', true],
+          ['Incubation period is also called silence stage.', true],
+          ['Prodromal stage is the most infectious period.', true],
+          ['Decline phase represents recovery from infection.', false],
+          ['Skin forms a waterproof mechanical barrier; unless broken, microorganisms can\'t get through.', true],
+          ['Sebum contains fatty acid that kills some bacteria.', true],
+          ['Failure to bathe regularly and excessive bathing both can alter skin defense.', true],
+          ['Intact multilayered mucosa of mouth provides mechanical barrier.', true]
+        ],
+        match: [
+          { title: 'Asepsis Terms (Set 1)', pairs: [['Medical asepsis', 'Clean technique; prevents spread'], ['Surgical asepsis', 'Sterile technique; eliminates all'], ['Disinfection', 'Inanimate objects except spores'], ['Antiseptic', 'Substance on skin to inhibit growth']] },
+          { title: 'Chain of Infection (Set 2)', pairs: [['Infectious agent', 'Bacteria, virus, fungi, parasites'], ['Reservoir', 'Live, grow, multiply host'], ['Portal of exit', 'Route escaping reservoir'], ['Susceptible host', 'Next exposed compromised host']] },
+          { title: 'Stages of Infection (Set 3)', pairs: [['Incubation period', 'Invasion to first symptoms'], ['Prodromal stage', 'Nonspecific signs; most infectious'], ['Decline phase', 'Host defenses overcome pathogens'], ['Convalescent stage', 'Recovery to healthy state']] }
+        ]
+      },
+      hygiene: {
+        mcq: [
+          ['Hygiene is defined as:', ['The science of promoting health', 'Removal of bacteria from skin', 'Only taking a bath', 'Use of medications'], 0],
+          ['Measures patients take to keep skin, appendages (hair, nails), teeth, and mouth clean and in good condition is:', ['Asepsis', 'Good personal hygiene', 'Sterilization', 'Back massage'], 1],
+          ['Which of the following is NOT a purpose of patient\'s daily bath?', ['Removal of bacteria from skin', 'Relaxation effect', 'Increasing fever and infection', 'Stimulation of blood circulation, respiration, and elimination'], 2],
+          ['Daily bath stimulates blood circulation to the skin, respirations, and:', ['Digestion only', 'Elimination', 'Appetite', 'Sleep only'], 1],
+          ['Maintenance of joint mobility, improvement of self-image, and emotional well-being are purposes of:', ['Daily bath', 'Rectal temperature', 'Blood pressure', 'Venipuncture'], 0],
+          ['Continuous pressure over any body part impairing circulation and causing breakdown/ulcerations is due to:', ['Immobility', 'Incontinence', 'Obesity', 'Age'], 0],
+          ['Incontinence causes skin breakdown due to presence of:', ['Dry skin only', 'Moisture and bacteria on the skin', 'Excessive sebum', 'Increased elasticity'], 1],
+          ['In obese patients, skin breakdown occurs especially in:', ['Bony areas only', 'Many skin folds where perspiration and bacteria contribute', 'Heels', 'Scalp'], 1],
+          ['An older person\'s skin is very thin and inelastic, sweat/oil glands are less active; thin dry skin is more susceptible to:', ['Normal healing', 'Pressure areas and skin breakdown', 'Increased elasticity', 'Bacterial killing'], 1],
+          ['Which disease encourages skin breakdown in bed-confined patient?', ['Common cold', 'Any disease affecting circulation', 'Mild headache', 'Allergic rhinitis'], 1],
+          ['People who spend most of time in bed or wheelchair are at risk of pressure sores because of:', ['Lying or sitting in one position for too long', 'Excessive movement', 'Good sensation', 'High protein diet'], 0],
+          ['Lack of feeling in some body areas keeps a person from feeling warning signs such as:', ['Hunger', 'Tingling or pain', 'Thirst', 'Fatigue'], 1],
+          ['People wearing a cast, support stockings, brace, or device are at risk because of:', ['Good circulation', 'Moisture from sweating and/or rubbing increasing likelihood of pressure sore', 'Decreased friction', 'Sterile environment'], 1],
+          ['Friction to skin from being dragged during transfer or sliding down from propped-up position can:', ['Improve skin health', 'Damage/shear the skin', 'Increase elasticity', 'Prevent pressure sores'], 1],
+          ['Malnourished patients have difficulty healing pressure sores because they lack:', ['Water only', 'Nutrients to keep skin healthy', 'Bed rest', 'Cosmetics'], 1],
+          ['Which patients are more likely to get pressure sores due to dehydration or overweight?', ['Only children', 'Dehydrated and very overweight patients', 'Only athletes', 'Well-hydrated patients'], 1],
+          ['Which of the following is a site of pressure sore (bony prominence area)?', ['Back of head, occipital area, ear', 'Scapula, shoulder, elbows', 'Iliac crest, knees, sacrum-buttocks, heels, side of foot', 'All of the above'], 3],
+          ['Stage 1 of pressure sore is characterized by:', ['Top layers damaged but skin unbroken; red does not turn white when touched', 'Superficial sore like abrasion/blister/shallow crater', 'Deep crater with skin/tissue/muscle damage', 'Extensive damage to bone/tendons'], 0],
+          ['Stage 2 pressure sore looks like:', ['Intact skin with redness only', 'Superficial sore like abrasion, blister, or shallow crater', 'Deep crater', 'Damage to bone/tendons'], 1],
+          ['Stage 3 pressure sore:', ['Redness only', 'Shallow crater', 'Skin, tissue and muscle damaged; looks like deep crater', 'Tendon damage only'], 2],
+          ['Extensive damage to soft tissue, muscle, bone, or supports such as tendons is:', ['Stage 1', 'Stage 2', 'Stage 3', 'Stage 4'], 3],
+          ['Most logical time to thoroughly observe patient\'s skin for pressure areas is:', ['Time of bath or back massage', 'During meals only', 'At discharge', 'Only when pain occurs'], 0],
+          ['At the first sign of redness, the area should be:', ['Washed with soap and water and rubbed with lotion; measures taken to keep patient off reddened area', 'Massaged vigorously', 'Covered with tight bandage', 'Left alone'], 0],
+          ['To help eliminate skin irritation, sheets under patient should be:', ['Loose and wrinkled', 'Clean, smooth, and tight', 'Damp', 'Old and rough'], 1],
+          ['For incontinent patient, after washing with soap and water, buttocks and genital area should be kept:', ['Dry (lotion/powder may be used depending on skin type)', 'Wet', 'Covered with plastic', 'Unwashed'], 0],
+          ['For very dry skin, which is correct?', ['Use strong soap', 'Bath oils added to bath water; soap may be omitted; lotions/oils after bath', 'Hot water only', 'No bathing'], 1],
+          ['Morning care includes assisting patient to bathroom/bedpan before breakfast according to:', ['Doctor\'s car type', 'Patient\'s activity level', 'Nurse\'s preference', 'Room size'], 1],
+          ['After breakfast, complete bath type depends upon patient\'s:', ['Condition and mobility', 'Hair color', 'Blood type', 'Age only'], 0],
+          ['Evening care greatly influences patient\'s:', ['Level of relaxation and ability to sleep', 'Blood pressure only', 'Appetite only', 'Vision'], 0],
+          ['Skin hygiene for intact/normal skin: wash with:', ['Very hot water and strong soap', 'Warm (not hot) water and mild soap to reduce irritation/dryness', 'Cold water only', 'Alcohol only'], 1],
+          ['Regarding massaging intact skin:', ['Gently massaging intact skin may help circulation and comfort; avoid massaging bony areas', 'Massage bony areas vigorously', 'Never massage skin', 'Massage only open wounds'], 0],
+          ['Which is a purpose of mouth care?', ['Provide oral care of teeth, gums, mouth', 'Remove offensive odors and food debris', 'Promote comfort/well-being, preserve integrity/hydration of mucosa', 'All of the above'], 3],
+          ['Oral hygiene should be performed:', ['Before breakfast, after each meal, and at bedtime', 'Once a week', 'Only when bleeding', 'Only at night'], 0],
+          ['Oral hygiene is especially important for which patients?', ['Oxygen therapy', 'Nasogastric tubes', 'NPO patients (mouth-breathing dries mucosa faster)', 'All of the above'], 3],
+          ['Oral care for unconscious patient should be performed at least:', ['Every 24 hours', 'Every 12 hours', 'Every 4 hours', 'Once a week'], 2],
+          ['To keep lips from drying out, apply:', ['Lipstick, Chap Stick, or Vaseline', 'Alcohol', 'Hot water', 'Hydrogen peroxide'], 0],
+          ['Nursing observations recorded in clinical record for mouth include:', ['Bleeding, swelling of gums, unusual mouth odor', 'Effect of brushing', 'Gums and teeth condition', 'All of the above'], 3],
+          ['Dentures are fragile and expensive; if left out of mouth, place them in:', ['Open tissue paper', 'Covered opaque container with patient\'s name on it', 'Hot water cup', 'Pocket'], 1],
+          ['To preserve denture fit and general quality, dentures must be kept in:', ['Water', 'Dry air', 'Alcohol', 'Hot water'], 0],
+          ['Avoid breaking dentures while cleaning by:', ['Holding over a basin of water with a washcloth folded in the bottom', 'Holding over hard sink', 'Cleaning in the air', 'Using hot water'], 0],
+          ['Never use hot water to rinse dentures because:', ['It cleans too fast', 'It could warp them; use cool or lukewarm water', 'It kills bacteria', 'It removes color'], 1],
+          ['Gums and soft tissues should be cared for while dentures are out:', ['Once a week', 'At least twice per day using soft-bristled toothbrush, swab, or gauze-covered tongue blade', 'Only when painful', 'Never'], 1],
+          ['Patients receiving chemotherapy/radiation with mouth bleeding: do NOT use:', ['Soft toothbrush', 'Lemon/glycerine swabs or commercial mouthwash containing alcohol', 'Gauze sponge with prescribed solution', 'Water rinse'], 1],
+          ['For mouth infection in chemo patient, nurse should:', ['Wear clean gloves', 'Obtain culture if ordered', 'Assist brushing with soft toothbrush/gauze-padded tongue blade', 'All of the above'], 3],
+          ['For extremely painful mouth ulcerations (stomatitis), rinsing with what may be necessary?', ['Local anesthetic prescribed by physician', 'Alcohol mouthwash', 'Lemon/glycerine', 'Hot water'], 0],
+          ['Purpose of back massage includes:', ['Decreases muscle tension and promotes relaxation', 'Increases circulation to area', 'Aids development of therapeutic nurse-patient relationship', 'All of the above'], 3],
+          ['A back massage should take about:', ['1–2 minutes', 'Five to ten minutes', '30 minutes', '1 hour'], 1],
+          ['Greatest relaxation effect of massage occurs when:', ['Nurse uses strong force', 'Rhythm of massage is coordinated with patient\'s breathing', 'Patient talks loudly', 'Lotion is cold'], 1],
+          ['Perineal care (pericare) consists of:', ['External irrigation of vulva and perineum following voiding or defecation', 'Deep surgical incision', 'Mouth washing', 'Back rub only'], 0],
+          ['On female patients, perineal care should wipe from:', ['Front to back (vagina toward rectum)', 'Back to front', 'Side to side randomly', 'Rectum toward vagina'], 0],
+          ['Why wipe front to back in female perineal care?', ['To save time', 'To avoid contaminating vagina or urethral meatus', 'To increase moisture', 'To prevent drying'], 1],
+          ['Hair care during illness improves morale, stimulates circulation of scalp, and shampooing removes:', ['Bacteria, microorganisms, oils, and dirt that cling to hair', 'Sebum only', 'Vitamins', 'Skin layers'], 0]
+        ],
+        tf: [
+          ['Providing patient hygiene is the most basic and important nursing care activity.', true],
+          ['Hygiene is the science of promoting health.', true],
+          ['Daily bath removes bacteria from skin and has a relaxation effect.', true],
+          ['Daily bath stimulates blood circulation to skin, respirations, and elimination, and maintains joint mobility.', true],
+          ['Daily bath improves self-image, emotional/mental well-being, and provides opportunity for health teaching.', true],
+          ['Immobility causes continuous pressure impairing circulation leading to breakdown/ulcerations.', true],
+          ['Incontinence helps prevent skin breakdown because urine/bacteria dry skin.', false],
+          ['Obese patients have fewer skin folds, so less risk of breakdown.', false],
+          ['Older persons have thin/inelastic skin, less active sweat/oil glands; dry thin skin is more susceptible to breakdown.', true],
+          ['Lack of feeling prevents feeling warning signs like tingling/pain of pressure sore.', true],
+          ['Dragging patient during transfer causes friction that damages/shears skin.', true],
+          ['Malnourished and dehydrated patients are at higher risk of pressure sores.', true],
+          ['Stage 1 pressure sore has unbroken skin that is red and does NOT turn white when touched.', true],
+          ['Stage 2 sore looks like deep crater damaging muscle/bone.', false],
+          ['At first sign of redness, wash with soap/water, rub with lotion, and keep patient off reddened area.', true],
+          ['Sheets should be clean, smooth, and tight to eliminate skin irritation.', true],
+          ['For very dry skin, strong soap should be used.', false],
+          ['Morning care: before breakfast assist to bathroom/bedpan; after breakfast complete bath depends on condition/mobility.', true],
+          ['Evening care greatly influences relaxation and ability to sleep; ensure no items on floor to slip/fall.', true],
+          ['Wash normal skin with hot water and strong soap.', false],
+          ['Gently massaging intact skin helps circulation/comfort, but avoid massaging bony areas.', true],
+          ['Oral hygiene should be performed before breakfast, after each meal, and at bedtime.', true],
+          ['Unconscious patient oral care should be performed at least every 4 hours.', true],
+          ['Dentures must be kept in hot water to preserve fit.', false],
+          ['Clean dentures over basin of water with washcloth folded at bottom to avoid breaking.', true],
+          ['Lemon/glycerine swabs or alcohol mouthwash are good for bleeding mouth in chemo patients.', false],
+          ['For mouth ulcerations/stomatitis, alcohol-containing mouthwash should not be used.', true],
+          ['Back massage decreases muscle tension, promotes relaxation, increases circulation.', true],
+          ['Back massage takes 30–60 minutes.', false],
+          ['Greatest relaxation effect of massage occurs when coordinated with patient\'s breathing.', true],
+          ['Perineal care wipes from rectum toward vagina on females.', false],
+          ['Hair care improves morale and shampooing removes bacteria, oils, dirt.', true]
+        ],
+        match: [
+          { title: 'Pressure Ulcer Stages (Set 1)', pairs: [['Stage 1', 'Unbroken skin, non-blanching redness'], ['Stage 2', 'Abrasion, blister, or shallow crater'], ['Stage 3', 'Deep crater; skin/tissue/muscle damaged'], ['Stage 4', 'Extensive soft tissue, muscle, bone damage']] },
+          { title: 'Bony Prominences (Set 2)', pairs: [['Occipital area', 'Back of head / ear'], ['Scapula', 'Shoulder'], ['Iliac crest', 'Hip / pelvis rim'], ['Sacrum-buttocks', 'Lower back / buttocks']] },
+          { title: 'Oral Care Complications (Set 3)', pairs: [['Unconscious patient', 'Every 4 hours'], ['Bleeding mouth', 'Avoid alcohol & lemon/glycerine'], ['Ulcerations/stomatitis', 'Local anesthetic rinse as ordered'], ['Denture storage', 'Covered opaque named container in water']] },
+          { title: 'Care Routines (Set 4)', pairs: [['Morning care', 'Before/after breakfast routine'], ['Evening care', 'Relaxation & sleep preparation'], ['Perineal care', 'Front to back on females'], ['Back massage', '5–10 min coordinated with breathing']] }
+        ]
+      },
+      pain: {
+        mcq: [
+          ['Pain is defined as:', ['Only a physical sensation', 'An unpleasant sensory and emotional experience associated with actual or potential tissue damage', 'Always objective', 'A normal finding without clinical significance'], 1],
+          ['Pain is always:', ['Objective', 'Subjective', 'Measurable by lab test', 'Ignored'], 1],
+          ['Pain alters quality of life and interferes with all EXCEPT:', ['Sleep', 'Mobility', 'Nutrition', 'Increasing immunity'], 3],
+          ['Pain is the single most common reason people:', ['Avoid hospitals', 'Seek medical care', 'Exercise', 'Sleep'], 1],
+          ['According to duration, pain is classified into:', ['Acute and chronic', 'Nociceptor and non-nociceptor', 'Somatic and visceral', 'Mild and severe'], 0],
+          ['According to source, pain is divided into three main categories:', ['Acute, chronic, intractable', 'Nociceptor, non-nociceptor, psychogenic', 'Somatic, visceral, neuropathic', 'Mild, moderate, severe'], 1],
+          ['Acute pain is protective because it:', ['Motivates a person to take action immediately', 'Serves no biologic purpose', 'Lasts years', 'Is resistant to treatment'], 0],
+          ['Acute pain begins suddenly, is usually sharp in quality, and usually does NOT last longer than:', ['1 week', '2 weeks', 'Six months', '2 years'], 2],
+          ['Severe acute pain activates the sympathetic nervous system causing:', ['Diaphoresis', 'Increased respiratory/pulse rates and elevated BP', 'All of the above', 'Bradycardia and hypotension'], 2],
+          ['Unrelieved acute pain may lead to:', ['Cure', 'Chronic pain', 'Improved healing', 'No consequence'], 1],
+          ['Chronic pain is pain that:', ['Lasts <6 months', 'Persists, recurs, or progresses over a long period and is often resistant to medical treatments', 'Always serves a biologic purpose', 'Heals quickly'], 1],
+          ['Chronic pain may be considered a disease state, serves no biologic purpose, and:', ['Outlasts normal period of healing', 'Always has an obvious end-point', 'Lasts only hours', 'Requires no treatment'], 0],
+          ['Which is a cause of chronic pain?', ['Musculoskeletal/neurologic disorders', 'Cancer, angina, peripheral vascular disease', 'Chemotherapy/radiation, surgical complications', 'All of the above'], 3],
+          ['Nonmalignant/noncancerous chronic pain typically accompanies:', ['Tumor progression', 'Osteoarthritis and peripheral neuropathy', 'Invasive procedures', 'Chemotherapy toxicity'], 1],
+          ['Which of the following may lead to depression, fatigue, insomnia, anorexia, apathy, learned helplessness?', ['Lack of purpose', 'Uncertainty of duration of pain', 'Both', 'Rapid healing'], 2],
+          ['Malignant/cancerous chronic pain may be due to:', ['Tumor progression', 'Invasive procedures, infection, toxicities of treatment', 'Physical limitations', 'All of the above'], 3],
+          ['Intractable chronic pain is:', ['Mild and intermittent', 'Intense, usually chronic, unremitting, and resistant to medical, surgical, and nursing measures', 'Always relieved by mild analgesia', 'Only acute'], 1],
+          ['Nociceptor pain results from:', ['Tissue damage producing stimulus sending electrical impulse via nerve fiber to CNS', 'Primary lesion within nervous system', 'No physical evidence', 'Psychogenic factors only'], 0],
+          ['Some body tissues that have NO nociceptors are:', ['Skin', 'Internal organs', 'Brain and lung', 'Joints'], 2],
+          ['Nociceptor pain is further divided into:', ['Visceral and somatic pain', 'Acute and chronic', 'Psychogenic and neuropathic', 'Mild and severe'], 0],
+          ['Non-nociceptor (neuropathic) pain is caused by:', ['Tissue damage outside body', 'A primary lesion or dysfunction within the nervous system itself', 'Psychogenic factors', 'Visceral organ damage'], 1],
+          ['Psychogenic pain is pain for which there is:', ['Clear organic disease', 'Little or no physical evidence of organic disease or identified injury', 'Tumor progression', 'Nerve lesion'], 1],
+          ['A more accurate description for psychogenic pain is:', ['Somatic pain', 'Psychophysiological pain', 'Nociceptive pain', 'Neuropathic pain'], 1],
+          ['In the PQRST pain assessment, "P" stands for:', ['Provocation, precipitating factors (eating, emotion, movement, cold)', 'Pain level', 'Pulse rate', 'Position'], 0],
+          ['In PQRST, "Q" stands for:', ['Quality (stabbing, burning)', 'Quantity', 'Quietness', 'Questioning'], 0],
+          ['In PQRST, "R" stands for:', ['Respiration', 'Region, radiation, relieved by rest or sitting position', 'Rate', 'Reaction'], 1],
+          ['In PQRST, "S" stands for:', ['Sleep', 'Severity (mild, moderate, or severe)', 'Stress', 'Swelling'], 1],
+          ['In PQRST, "T" stands for:', ['Time of onset', 'Temperature', 'Treatment', 'Tenderness'], 0],
+          ['Pain tolerance decreases with increasing age in:', ['Males only', 'Females only', 'Both males and females', 'Children only'], 2],
+          ['Regarding gender and pain:', ['Men feel pain more intensely', 'Women feel pain more intensely than men and are more prone to chronic pain', 'No difference', 'Women have higher tolerance'], 1],
+          ['What heightens pain perception; if along with sleepiness, perception is even greater?', ['Fatigue', 'Rest', 'Exercise', 'Nutrition'], 0],
+          ['Certain genes control perhaps what percentage of susceptibility to chronic pain?', ['10%', '30%', '50%', '90%'], 2],
+          ['Acute psychosocial stress dramatically reduces the body\'s ability to:', ['Produce hormones', 'Control pain', 'Sleep', 'Digest food'], 1],
+          ['Any factor that interrupts/interferes with normal pain transmission affects awareness/response; this is:', ['Stress response', 'Neurologic function', 'Cognitive factor', 'Fear'], 1],
+          ['Psychosocial factors such as depression and anxiety affect:', ['Immunity only', 'Response of persons to pain', 'Blood type', 'Height'], 1],
+          ['Cognitive factors involve:', ['What the person knows and understands about pain', 'Physical trauma', 'Genetic makeup', 'Age'], 0],
+          ['The relationship between pain and fear is complex; fear tends to:', ['Increase perception of pain, and pain increases feelings of fear and anxiety', 'Decrease pain perception', 'Have no effect', 'Only affect children'], 0],
+          ['Which of the following is a nursing intervention for pain?', ['Assess characteristics', 'Use appropriate pain assessment tools/techniques', 'Assess and treat causative factor; bed rest; comfortable position', 'All of the above'], 3],
+          ['Providing a calm environment for procedures aims to:', ['Increase pain', 'Reduce distress-producing stimulation', 'Distract nurse', 'Speed up healing only'], 1],
+          ['A multimodal approach to pain management includes:', ['Pharmacologic, cognitive behavioral, and physical approaches', 'Only medications', 'Only surgery', 'Only bed rest'], 0],
+          ['Nursing interventions should involve:', ['Only patient', 'Families in interventions to the individual', 'Only physician', 'No one'], 1],
+          ['Characteristics of acute pain duration:', ['Hours to weeks', 'Months to years', 'Unpredictable', 'Lifelong'], 0],
+          ['Nerve conduction in acute pain vs chronic pain is:', ['Slow vs rapid', 'Rapid vs slow', 'Both slow', 'Both rapid'], 1],
+          ['Treatment of acute pain is primarily:', ['Analgesics', 'Multimodal', 'Surgery', 'Antidepressants'], 0],
+          ['Complicating issues in chronic malignant pain are usually:', ['Uncommon', 'Profound; includes loss of control and issues of confronting one\'s mortality', 'Mild anxiety', 'None'], 1]
+        ],
+        tf: [
+          ['Pain is an unpleasant sensory and emotional experience associated with actual or potential tissue damage.', true],
+          ['Pain is always objective.', false],
+          ['Pain is one of the least understood, most undertreated, and oft-discounted problems.', true],
+          ['Pain protects an injured body part while it heals.', true],
+          ['Pain is the single most common reason people seek medical care.', true],
+          ['Acute pain serves no biologic purpose.', false],
+          ['Acute pain begins suddenly, is usually sharp, and does not last >6 months.', true],
+          ['Severe acute pain causes diaphoresis, increased respiratory/pulse rates, and elevated BP.', true],
+          ['Chronic pain outlasts normal period of healing and may be considered a disease state.', true],
+          ['Chronic pain is often resistant to medical treatments.', true],
+          ['Nonmalignant chronic pain includes osteoarthritis and peripheral neuropathy.', true],
+          ['Intractable chronic pain is mild and easily treated.', false],
+          ['Nociceptor pain results from tissue damage and electrical impulse via nerve fiber to CNS.', true],
+          ['Brain and lung have many nociceptors.', false],
+          ['Non-nociceptor (neuropathic) pain is caused by primary lesion/dysfunction in nervous system.', true],
+          ['Psychogenic pain has clear physical evidence of organic disease.', false],
+          ['PQRST: P = provocation/precipitating factors.', true],
+          ['PQRST: Q = quality.', true],
+          ['PQRST: R = region, radiation, relief.', true],
+          ['PQRST: S = severity.', true],
+          ['PQRST: T = temperature.', false],
+          ['Pain tolerance decreases with increasing age in both males and females.', true],
+          ['Men feel pain more intensely than women and are more prone to chronic pain.', false],
+          ['Fatigue heightens pain perception; with sleepiness, even greater.', true],
+          ['Genetic makeup controls perhaps 50% of susceptibility to chronic pain.', true],
+          ['Acute psychosocial stress increases body\'s ability to control pain.', false],
+          ['Neurologic function interruption interferes with normal pain transmission and places at risk for injury.', true],
+          ['Depression and anxiety affect response to pain.', true],
+          ['Cognitive factors involve what person knows and understands about pain.', true],
+          ['Fear decreases perception of pain.', false],
+          ['Nursing interventions include assessment tools, causative factor treatment, bed rest, comfortable position, calm environment.', true],
+          ['Multimodal approach includes pharmacologic, cognitive behavioral, and physical approaches.', true],
+          ['Only analgesics are used in multimodal pain management.', false],
+          ['Involving families in interventions is part of nursing care.', true]
+        ],
+        match: [
+          { title: 'Pain Types (Set 1)', pairs: [['Acute pain', 'Protective, sudden, sharp, <6 mo'], ['Chronic pain', 'Persists long, disease state'], ['Nociceptor pain', 'Tissue damage impulse to CNS'], ['Neuropathic pain', 'Primary CNS/PNS lesion']] },
+          { title: 'PQRST Model (Set 2)', pairs: [['P', 'Provocation / precipitating'], ['Q', 'Quality (stabbing, burning)'], ['R', 'Region, radiation, relief'], ['S / T', 'Severity & Time of onset']] },
+          { title: 'Influencing Factors (Set 3)', pairs: [['Age', 'Tolerance decreases with age'], ['Gender', 'Women more intense & prone'], ['Fatigue', 'Heightens perception'], ['Genetics', '~50% chronic pain susceptibility']] },
+          { title: 'Duration & Conduction (Set 4)', pairs: [['Acute duration', 'Hours to weeks'], ['Chronic noncancer', 'Months to years'], ['Acute conduction', 'Rapid'], ['Chronic conduction', 'Slow']] }
+        ]
+      }
+    };
+
+    // Build normalized question array
+    function buildQuestionBank() {
+      const list = [];
+      let seq = 1;
+      for (const mod of MODULES) {
+        const data = RAW_BANK[mod.id];
+        data.mcq.forEach(([prompt, options, answerIndex], idx) => {
+          list.push({
+            id: `${mod.id}-mcq-${idx}`,
+            code: `Q${String(seq++).padStart(3, '0')}`,
+            moduleId: mod.id,
+            moduleName: mod.name,
+            moduleAr: mod.ar,
+            type: 'MCQ',
+            prompt,
+            options,
+            answerIndex
+          });
+        });
+        data.tf.forEach(([prompt, answerBool], idx) => {
+          list.push({
+            id: `${mod.id}-tf-${idx}`,
+            code: `Q${String(seq++).padStart(3, '0')}`,
+            moduleId: mod.id,
+            moduleName: mod.name,
+            moduleAr: mod.ar,
+            type: 'TF',
+            prompt,
+            options: ['True', 'False'],
+            answerIndex: answerBool ? 0 : 1
+          });
+        });
+        data.match.forEach((set, idx) => {
+          const left = set.pairs.map(p => p[0]);
+          const right = set.pairs.map(p => p[1]);
+          list.push({
+            id: `${mod.id}-match-${idx}`,
+            code: `Q${String(seq++).padStart(3, '0')}`,
+            moduleId: mod.id,
+            moduleName: mod.name,
+            moduleAr: mod.ar,
+            type: 'MATCH',
+            prompt: `${set.title}: Match each term on the left with its correct definition on the right.`,
+            left,
+            right,
+            pairs: set.pairs
+          });
+        });
+      }
+      return list;
+    }
+
+    const ALL_QUESTIONS = buildQuestionBank();
+
+    // Application State
+    const state = {
+      moduleFilter: 'ALL',
+      typeFilter: 'ALL',
+      wrongOnly: false,
+      shuffled: false,
+      orderIds: ALL_QUESTIONS.map(q => q.id),
+      currentIndex: 0,
+      answers: {}, // questionId -> { selectedIndex, isCorrect, choiceLabel, correctLabel }
+      matchDraft: {} // questionId -> { selectedLeft, matchedMap: { leftIdx: rightIdx }, submitted, isCorrect, wrongPairs }
+    };
+
+    // DOM References
+    const moduleSelect = document.getElementById('moduleSelect');
+    const moduleTabs = document.getElementById('moduleTabs');
+    const counterPill = document.getElementById('counterPill');
+    const progressBar = document.getElementById('progressBar');
+    const qModuleBadge = document.getElementById('qModuleBadge');
+    const qTypeBadge = document.getElementById('qTypeBadge');
+    const qSubMeta = document.getElementById('qSubMeta');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackBanner = document.getElementById('feedbackBanner');
+    const statScore = document.getElementById('statScore');
+    const statAnswered = document.getElementById('statAnswered');
+    const statAccuracy = document.getElementById('statAccuracy');
+    const wrongFilterLabel = document.getElementById('wrongFilterLabel');
+    const btnShuffle = document.getElementById('btnShuffle');
+    const btnReviewWrong = document.getElementById('btnReviewWrong');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const jumpInput = document.getElementById('jumpInput');
+    const btnJump = document.getElementById('btnJump');
+    const btnReset = document.getElementById('btnReset');
+
+    function getFilteredQuestions() {
+      const byId = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
+      return state.orderIds
+        .map(id => byId.get(id))
+        .filter(q => {
+          if (!q) return false;
+          if (state.moduleFilter !== 'ALL' && q.moduleId !== state.moduleFilter) return false;
+          if (state.typeFilter !== 'ALL' && q.type !== state.typeFilter) return false;
+          if (state.wrongOnly) {
+            const ans = state.answers[q.id];
+            if (!ans || ans.isCorrect) return false;
+          }
+          return true;
+        });
+    }
+
+    function getWrongCount() {
+      return Object.values(state.answers).filter(a => !a.isCorrect).length;
+    }
+
+    function updateStats() {
+      const answeredEntries = Object.values(state.answers);
+      const answeredCount = answeredEntries.length;
+      const correctCount = answeredEntries.filter(a => a.isCorrect).length;
+      const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      statScore.textContent = String(correctCount);
+      statAnswered.textContent = String(answeredCount);
+      statAccuracy.textContent = `${accuracy}%`;
+      wrongFilterLabel.textContent = `الأخطاء (${getWrongCount()})`;
+    }
+
+    function renderModuleControls() {
+      const counts = { ALL: ALL_QUESTIONS.length };
+      for (const m of MODULES) {
+        counts[m.id] = ALL_QUESTIONS.filter(q => q.moduleId === m.id).length;
+      }
+
+      moduleSelect.innerHTML = [
+        `<option value="ALL">All Modules (${counts.ALL} Qs)</option>`,
+        ...MODULES.map(m => `<option value="${m.id}">${m.name} — ${m.ar} (${counts[m.id]})</option>`)
+      ].join('');
+      moduleSelect.value = state.moduleFilter;
+
+      moduleTabs.innerHTML = [
+        `<button data-mod="ALL" class="mod-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          state.moduleFilter === 'ALL'
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+            : 'bg-[#0b1220] text-slate-400 border-slate-800 hover:text-slate-200'
+        }">All (${counts.ALL})</button>`,
+        ...MODULES.map(m => `
+          <button data-mod="${m.id}" class="mod-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            state.moduleFilter === m.id
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+              : 'bg-[#0b1220] text-slate-400 border-slate-800 hover:text-slate-200'
+          }">${m.name.split(' ')[0]} (${counts[m.id]})</button>
+        `)
+      ].join('');
+
+      moduleTabs.querySelectorAll('.mod-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.moduleFilter = btn.dataset.mod;
+          state.currentIndex = 0;
+          render();
+        });
+      });
+    }
+
+    function renderFeedbackBanner(q, result) {
+      if (!result) {
+        feedbackBanner.className = 'hidden';
+        feedbackBanner.innerHTML = '';
+        return;
+      }
+
+      if (result.isCorrect) {
+        feedbackBanner.className = 'animate-feedback rounded-2xl p-4 border border-emerald-500/50 bg-emerald-950/35';
+        feedbackBanner.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold">✓</span>
+              <span class="text-sm sm:text-base font-extrabold text-emerald-300 arabic-text">إجابة صحيحة!</span>
+            </div>
+            <span class="text-xs font-semibold text-emerald-200/90">${result.correctLabel}</span>
+          </div>
+        `;
+      } else {
+        feedbackBanner.className = 'animate-feedback rounded-2xl p-4 border border-rose-500/55 bg-rose-950/40';
+        feedbackBanner.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3" dir="rtl">
+            <p class="text-sm sm:text-base font-extrabold text-rose-200 arabic-text leading-snug">
+              إجابة خاطئة — الإجابة الصحيحة هي <span class="text-emerald-300 font-extrabold">(${result.correctCode})</span>
+            </p>
+            <span class="shrink-0 inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-white text-xs font-extrabold">!</span>
+          </div>
+          <div class="rounded-xl bg-[#0b101b]/90 border border-slate-800 p-3 flex flex-col gap-1.5 text-xs sm:text-sm" dir="ltr">
+            <div class="flex items-baseline gap-2">
+              <span class="text-slate-400 font-medium shrink-0">Your choice:</span>
+              <span class="text-rose-400 font-bold">${result.choiceLabel}</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-slate-400 font-medium shrink-0">Correct answer:</span>
+              <span class="text-emerald-400 font-bold">${result.correctLabel}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderMCQOrTF(q, saved) {
+      const letters = q.type === 'TF' ? ['T', 'F'] : ['A', 'B', 'C', 'D'];
+      optionsContainer.className = q.type === 'TF'
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-3'
+        : 'flex flex-col gap-3';
+
+      optionsContainer.innerHTML = q.options.map((opt, idx) => {
+        const letter = letters[idx] || String(idx + 1);
+        let cardClass = 'option-card w-full rounded-2xl p-3.5 sm:p-4 text-left flex items-center justify-between gap-3 cursor-pointer';
+        let badgeClass = 'w-8 h-8 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-300 font-extrabold text-sm flex items-center justify-center shrink-0';
+        let rightIcon = '';
+
+        if (saved) {
+          if (idx === q.answerIndex) {
+            cardClass += ' option-correct';
+            badgeClass = 'w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0';
+            rightIcon = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>`;
+          } else if (idx === saved.selectedIndex && !saved.isCorrect) {
+            cardClass += ' option-wrong';
+            badgeClass = 'w-8 h-8 rounded-xl bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+            rightIcon = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0">✕</span>`;
+          } else {
+            cardClass += ' option-dimmed';
+          }
+        }
+
+        return `
+          <button type="button" data-idx="${idx}" ${saved ? 'disabled' : ''} class="${cardClass}">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="${badgeClass}">${letter}</span>
+              <span class="text-sm sm:text-[15px] font-semibold text-slate-100 leading-snug">${opt}</span>
+            </span>
+            ${rightIcon}
+          </button>
+        `;
+      }).join('');
+
+      if (!saved) {
+        optionsContainer.querySelectorAll('button[data-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const isCorrect = idx === q.answerIndex;
+            const letter = letters[idx];
+            const correctLetter = letters[q.answerIndex];
+            state.answers[q.id] = {
+              selectedIndex: idx,
+              isCorrect,
+              choiceLabel: `(${letter}) ${q.options[idx]}`,
+              correctLabel: `(${correctLetter}) ${q.options[q.answerIndex]}`,
+              correctCode: correctLetter
+            };
+            updateStats();
+            render();
+          });
+        });
+      }
+
+      renderFeedbackBanner(q, saved);
+    }
+
+    function renderMatching(q, saved) {
+      if (!state.matchDraft[q.id]) {
+        // Deterministic shuffle for right column display
+        const indices = q.right.map((_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = (i * 7 + 3) % (i + 1);
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        state.matchDraft[q.id] = {
+          selectedLeft: null,
+          matchedMap: {}, // leftIdx -> rightIdx
+          rightOrder: indices,
+          submitted: Boolean(saved)
+        };
+      }
+
+      const draft = state.matchDraft[q.id];
+      const usedRight = new Set(Object.values(draft.matchedMap));
+
+      optionsContainer.className = 'flex flex-col gap-3';
+      optionsContainer.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Column A</span>
+            ${q.left.map((term, lIdx) => {
+              const isSelected = draft.selectedLeft === lIdx;
+              const isMatched = draft.matchedMap[lIdx] !== undefined;
+              let cls = 'option-card rounded-2xl p-3 text-left flex items-center justify-between gap-2 cursor-pointer';
+              if (isSelected && !draft.submitted) cls += ' option-selected-pair';
+              if (draft.submitted) {
+                const isPairRight = draft.matchedMap[lIdx] === lIdx;
+                cls += isPairRight ? ' option-correct' : ' option-wrong';
+              }
+              return `
+                <button type="button" data-left="${lIdx}" ${draft.submitted ? 'disabled' : ''} class="${cls}">
+                  <span class="text-xs sm:text-sm font-bold text-white">${lIdx + 1}. ${term}</span>
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-800 text-sky-300">
+                    ${isMatched ? `→ ${String.fromCharCode(65 + draft.matchedMap[lIdx])}` : '?'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Column B</span>
+            ${draft.rightOrder.map((rIdx, pos) => {
+              const letter = String.fromCharCode(65 + rIdx);
+              const isUsed = usedRight.has(rIdx);
+              let cls = 'option-card rounded-2xl p-3 text-left flex items-center gap-2.5 cursor-pointer';
+              if (isUsed && !draft.submitted) cls += ' border-sky-500/50 bg-sky-950/30';
+              return `
+                <button type="button" data-right="${rIdx}" ${draft.submitted ? 'disabled' : ''} class="${cls}">
+                  <span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-200 text-xs font-extrabold flex items-center justify-center shrink-0">${letter}</span>
+                  <span class="text-xs sm:text-sm text-slate-200 leading-snug">${q.right[rIdx]}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btnClearMatch" type="button" ${draft.submitted ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 transition">
+            Clear Pairs
+          </button>
+          <button id="btnSubmitMatch" type="button" ${Object.keys(draft.matchedMap).length < q.left.length || draft.submitted ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950 disabled:opacity-40 transition">
+            Check Matches (${Object.keys(draft.matchedMap).length}/${q.left.length})
+          </button>
+        </div>
+      `;
+
+      optionsContainer.querySelectorAll('button[data-left]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draft.selectedLeft = Number(btn.dataset.left);
+          render();
+        });
+      });
+
+      optionsContainer.querySelectorAll('button[data-right]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rIdx = Number(btn.dataset.right);
+          const lIdx = draft.selectedLeft !== null ? draft.selectedLeft : Object.keys(draft.matchedMap).length;
+          if (lIdx < q.left.length) {
+            draft.matchedMap[lIdx] = rIdx;
+            draft.selectedLeft = (lIdx + 1 < q.left.length) ? lIdx + 1 : null;
+            render();
+          }
+        });
+      });
+
+      document.getElementById('btnClearMatch')?.addEventListener('click', () => {
+        state.matchDraft[q.id].matchedMap = {};
+        state.matchDraft[q.id].selectedLeft = 0;
+        render();
+      });
+
+      document.getElementById('btnSubmitMatch')?.addEventListener('click', () => {
+        const correctCount = q.left.reduce((acc, _, i) => acc + (draft.matchedMap[i] === i ? 1 : 0), 0);
+        const isCorrect = correctCount === q.left.length;
+        draft.submitted = true;
+        const userSummary = q.left.map((t, i) => `${t} → ${draft.matchedMap[i] !== undefined ? q.right[draft.matchedMap[i]] : '?'}`).join(' | ');
+        const correctSummary = q.pairs.map(([t, d]) => `${t} → ${d}`).join(' | ');
+        state.answers[q.id] = {
+          selectedIndex: -1,
+          isCorrect,
+          choiceLabel: `${correctCount}/${q.left.length} matched (${userSummary})`,
+          correctLabel: correctSummary,
+          correctCode: `${q.left.length}/${q.left.length}`
+        };
+        updateStats();
+        render();
+      });
+
+      renderFeedbackBanner(q, saved);
+    }
+
+    function render() {
+      renderModuleControls();
+      const filtered = getFilteredQuestions();
+
+      if (filtered.length === 0) {
+        counterPill.textContent = 'سؤال 0 من 0';
+        progressBar.style.width = '0%';
+        qModuleBadge.textContent = state.wrongOnly ? 'Wrong Answers Review' : 'No Matching Questions';
+        qTypeBadge.textContent = state.typeFilter;
+        qSubMeta.textContent = '';
+        questionText.textContent = state.wrongOnly
+          ? 'لا توجد إجابات خاطئة مسجلة في هذا الفلتر حالياً.'
+          : 'No questions match the selected module and type filter.';
+        optionsContainer.innerHTML = '';
+        feedbackBanner.className = 'hidden';
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        return;
+      }
+
+      if (state.currentIndex >= filtered.length) state.currentIndex = 0;
+      const q = filtered[state.currentIndex];
+      const total = filtered.length;
+      const num = state.currentIndex + 1;
+
+      counterPill.textContent = `سؤال ${num} من ${total}`;
+      progressBar.style.width = `${Math.round((num / total) * 100)}%`;
+      qModuleBadge.textContent = q.moduleName;
+      qTypeBadge.textContent = q.type === 'TF' ? 'True / False' : q.type;
+      qSubMeta.textContent = `${q.code} • ${q.moduleAr}`;
+      questionText.textContent = `${q.code}. ${q.prompt}`;
+      jumpInput.max = String(total);
+
+      const saved = state.answers[q.id] || null;
+      if (q.type === 'MATCH') {
+        renderMatching(q, saved);
+      } else {
+        renderMCQOrTF(q, saved);
+      }
+
+      btnPrev.disabled = state.currentIndex === 0;
+      btnNext.disabled = state.currentIndex >= total - 1;
+    }
+
+    // Event Listeners
+    moduleSelect.addEventListener('change', (e) => {
+      state.moduleFilter = e.target.value;
+      state.currentIndex = 0;
+      render();
+    });
+
+    document.querySelectorAll('.type-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.typeFilter = btn.dataset.type;
+        document.querySelectorAll('.type-pill').forEach(p => {
+          const active = p.dataset.type === state.typeFilter;
+          p.className = active
+            ? 'type-pill flex-1 rounded-lg py-1.5 text-[11px] font-bold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'type-pill flex-1 rounded-lg py-1.5 text-[11px] font-bold transition text-slate-400 hover:text-slate-200';
+        });
+        state.currentIndex = 0;
+        render();
+      });
+    });
+
+    btnShuffle.addEventListener('click', () => {
+      state.shuffled = !state.shuffled;
+      const arr = [...state.orderIds];
+      if (state.shuffled) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        btnShuffle.classList.add('border-emerald-500/60', 'text-emerald-300');
+      } else {
+        arr.sort((a, b) => ALL_QUESTIONS.findIndex(q => q.id === a) - ALL_QUESTIONS.findIndex(q => q.id === b));
+        btnShuffle.classList.remove('border-emerald-500/60', 'text-emerald-300');
+      }
+      state.orderIds = arr;
+      state.currentIndex = 0;
+      render();
+    });
+
+    btnReviewWrong.addEventListener('click', () => {
+      state.wrongOnly = !state.wrongOnly;
+      btnReviewWrong.classList.toggle('border-rose-500', state.wrongOnly);
+      btnReviewWrong.classList.toggle('text-rose-300', state.wrongOnly);
+      state.currentIndex = 0;
+      render();
+    });
+
+    btnPrev.addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        render();
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      const total = getFilteredQuestions().length;
+      if (state.currentIndex < total - 1) {
+        state.currentIndex++;
+        render();
+      }
+    });
+
+    btnJump.addEventListener('click', () => {
+      const total = getFilteredQuestions().length;
+      const target = Number(jumpInput.value);
+      if (target >= 1 && target <= total) {
+        state.currentIndex = target - 1;
+        render();
+      }
+    });
+
+    jumpInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btnJump.click();
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.answers = {};
+      state.matchDraft = {};
+      state.wrongOnly = false;
+      state.currentIndex = 0;
+      btnReviewWrong.classList.remove('border-rose-500', 'text-rose-300');
+      updateStats();
+      render();
+    });
+
+    // Initial Render
+    updateStats();
+    render();
+  </script>
+</body>
+</html>
